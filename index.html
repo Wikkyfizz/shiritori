@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Shiritori</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>Shiritori</h1>
+    <p class="subtitle">
+      English word chain — each word starts with the last letter of the one before.
+      <span class="jp">えいごの しりとり！<ruby>前<rt>まえ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>最後<rt>さいご</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>で つなげよう。</span>
+    </p>
+
+    <section id="start-screen" class="screen">
+      <button id="start-btn" class="primary big">Start / <span class="jp-inline">スタート</span></button>
+      <button id="how-to-btn" class="link" type="button">How to play / <span class="jp-inline">あそびかた</span></button>
+    </section>
+
+    <section id="game-screen" class="screen hidden">
+      <button id="help-btn" class="help" type="button" aria-label="How to play">?</button>
+
+      <div class="hud">
+        <div class="hud-item"><span class="label">Time</span><span id="timer">3:00</span></div>
+        <div class="hud-item"><span class="label">Score</span><span id="score">0</span></div>
+        <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️❤️</span></div>
+      </div>
+
+      <div class="chain">
+        <div class="last-word">
+          <span class="label">Last word</span>
+          <span id="current-word">—</span>
+        </div>
+        <div class="need-letter">
+          <span class="label">Starts with</span>
+          <span id="required-letter">?</span>
+        </div>
+      </div>
+
+      <div id="entry-wrap">
+        <form id="entry-form" autocomplete="off">
+          <input id="word-input" type="text" placeholder="your word…" autofocus
+                 autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <button type="submit" class="primary">Go</button>
+        </form>
+      </div>
+      <p id="message" class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
+    </section>
+
+    <section id="over-screen" class="screen hidden">
+      <h2>Game Over</h2>
+      <p id="end-reason" class="end-reason"></p>
+      <p class="final">
+        Score: <strong id="final-score">0</strong>
+        <span class="jp">スコア</span>
+      </p>
+      <div id="mistakes-review"></div>
+      <form id="save-form">
+        <input id="name-input" type="text" maxlength="16" placeholder="your name / なまえ" />
+        <button type="submit" class="primary">Save / <span class="jp-inline">ほぞん</span></button>
+      </form>
+      <button id="again-btn" class="link">Play again / <span class="jp-inline">もういちど</span></button>
+    </section>
+
+    <section class="leaderboard">
+      <h2>Top 20</h2>
+      <ol id="leaderboard-list"><li class="empty">No scores yet.</li></ol>
+    </section>
+  </main>
+
+  <dialog id="instructions">
+    <div class="dialog-body">
+      <h2>How to Play</h2>
+      <ol class="howto en">
+        <li>A word appears. Type a word that <strong>begins with its last letter</strong>.</li>
+        <li>Words must be <strong>3 letters or longer</strong>.</li>
+        <li>Don't reuse a word.</li>
+        <li>3 lives — each mistake costs one.</li>
+        <li>3-minute timer. 1 point per word.</li>
+      </ol>
+      <h2 class="jp"><ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></h2>
+      <ol class="howto jp">
+        <li><ruby>単語<rt>たんご</rt></ruby>が<ruby>出<rt>で</rt></ruby>てきます。その<ruby>最後<rt>さいご</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>まる<ruby>単語<rt>たんご</rt></ruby>を<ruby>入力<rt>にゅうりょく</rt></ruby>しよう。</li>
+        <li>3<ruby>文字<rt>もじ</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>の<ruby>単語<rt>たんご</rt></ruby>。</li>
+        <li><ruby>同<rt>おな</rt></ruby>じ<ruby>単語<rt>たんご</rt></ruby>は<ruby>使<rt>つか</rt></ruby>えません。</li>
+        <li>ライフは3つ。ミスすると1つ<ruby>減<rt>へ</rt></ruby>ります。</li>
+        <li><ruby>制限<rt>せいげん</rt></ruby><ruby>時間<rt>じかん</rt></ruby>は3<ruby>分<rt>ぷん</rt></ruby>。1<ruby>単語<rt>たんご</rt></ruby>で1ポイント。</li>
+      </ol>
+      <button id="close-instructions" class="primary" type="button">Got it / <span class="jp-inline">OK</span></button>
+    </div>
+  </dialog>
+
+  <script src="words.js"></script>
+  <script src="freq.js"></script>
+  <script src="blocklist.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

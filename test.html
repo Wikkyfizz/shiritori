@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shiritori — tests</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.3rem; }
+    #summary { font-weight: 700; padding: .5rem .75rem; border-radius: 6px; margin: 1rem 0; }
+    #summary.pass { background: #e6f7e6; color: #176b17; }
+    #summary.fail { background: #fde8e8; color: #9b1c1c; }
+    .test { border: 1px solid #e2e2e2; border-radius: 6px; margin: .5rem 0; padding: .5rem .75rem; }
+    .test > .name { font-weight: 600; }
+    .item { margin-left: 1rem; font-size: .9rem; }
+    .item.ok::before  { content: "PASS  "; color: #176b17; font-weight: 700; }
+    .item.bad::before { content: "FAIL  "; color: #9b1c1c; font-weight: 700; }
+    .item.bad { color: #9b1c1c; }
+    .app-dom { display: none; } /* the game UI exists only so game.js can wire to it */
+  </style>
+</head>
+<body>
+  <h1>Shiritori — unit tests</h1>
+  <p>Tests the 10 functional requirements in <code>DESIGN.md</code> against <code>game.js</code>.
+     Open this file by double-clicking — no build step. Results below.</p>
+  <div id="summary">running…</div>
+  <div id="results"></div>
+
+  <!--
+    Minimal mirror of index.html's DOM. game.js wires event listeners and renders
+    against these element ids at load time, so they must exist or the script throws.
+    Kept hidden + stripped of copy; only the ids/structure game.js reads are here.
+  -->
+  <div class="app-dom">
+    <section id="start-screen" class="screen">
+      <button id="start-btn">Start</button>
+      <button id="how-to-btn" type="button">How</button>
+    </section>
+    <section id="game-screen" class="screen hidden">
+      <button id="help-btn" type="button">?</button>
+      <span id="timer">3:00</span><span id="score">0</span><span id="lives"></span>
+      <span id="current-word">—</span><span id="required-letter">?</span>
+      <div id="entry-wrap">
+        <form id="entry-form"><input id="word-input" /><button type="submit">Go</button></form>
+      </div>
+      <p id="message" class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
+    </section>
+    <section id="over-screen" class="screen hidden">
+      <p id="end-reason"></p>
+      <strong id="final-score">0</strong>
+      <div id="mistakes-review"></div>
+      <form id="save-form"><input id="name-input" /><button type="submit">Save</button></form>
+      <button id="again-btn">Again</button>
+    </section>
+    <ol id="leaderboard-list"></ol>
+    <dialog id="instructions"><button id="close-instructions" type="button">OK</button></dialog>
+  </div>
+
+  <!-- real data + logic, same order as index.html -->
+  <script src="words.js"></script>
+  <script src="freq.js"></script>
+  <script src="blocklist.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="game.js"></script>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- tiny assert harness + the tests                                    -->
+  <!-- ------------------------------------------------------------------ -->
+  <script>
+  (function () {
+    const results = [];
+    let current = null;
+
+    function test(name, fn) {
+      current = { name, items: [] };
+      results.push(current);
+      try { fn(); }
+      catch (e) { current.items.push({ pass: false, msg: "threw: " + e.message }); }
+    }
+    function ok(cond, msg)  { current.items.push({ pass: !!cond, msg }); }
+    function eq(a, b, msg)  { current.items.push({ pass: a === b, msg: `${msg} — expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}` }); }
+
+    // Put the round into a known state without starting the real timer.
+    function setupRound({ required = "a", used = [] } = {}) {
+      Object.assign(state, {
+        playing: true, lives: START_LIVES, score: 0,
+        required, current: "", used: new Set(used),
+        mistakes: [], timeLeft: TIME_LIMIT, endReason: null, timerId: null,
+      });
+    }
+
+    // ---- Req 1: chain rule -------------------------------------------------
+    test("R1 — chain rule: word must start with the required letter", () => {
+      setupRound({ required: "e" });
+      eq(classify("egg"), null, "'egg' starts with required 'e' → valid");
+      setupRound({ required: "e" });
+      ok(classify("apple")?.reason === "letter", "'apple' (starts 'a') rejected when required is 'e'");
+    });
+
+    // ---- Req 2: length -----------------------------------------------------
+    test("R2 — length: words under 3 letters rejected", () => {
+      setupRound({ required: "g" });
+      ok(classify("go")?.reason === "short", "'go' (2 letters) rejected");
+      setupRound({ required: "c" });
+      eq(classify("cat"), null, "'cat' (3 letters) accepted");
+    });
+
+    // ---- Req 3: no repeats -------------------------------------------------
+    test("R3 — no repeats: a word already used is rejected", () => {
+      setupRound({ required: "a", used: ["apple"] });
+      ok(classify("apple")?.reason === "repeat", "already-used 'apple' rejected");
+    });
+
+    // ---- Req 4: dictionary (passes regardless of frequency) ----------------
+    test("R4 — dictionary: real words pass regardless of frequency; non-words rejected", () => {
+      setupRound({ required: "z" });
+      ok(classify("zzzzx")?.reason === "unknown", "non-word 'zzzzx' rejected");
+
+      // Prove the "regardless of frequency" clause: find a real word NOT in the
+      // frequency list and confirm it still validates.
+      let rare = null;
+      for (const w of WORDS) {
+        if (w.length >= 3 && !FREQ_RANK.has(w) && !BLOCKED.has(w) && /^[a-z]+$/.test(w)) { rare = w; break; }
+      }
+      ok(rare, "found a dictionary word outside the frequency list to test with");
+      if (rare) {
+        setupRound({ required: rare[0] });
+        eq(classify(rare), null, `low/zero-frequency word '${rare}' still validates`);
+      }
+    });
+
+    // ---- Req 5: lives ------------------------------------------------------
+    test("R5 — lives: 3 invalid submissions ends the game", () => {
+      ok(START_LIVES === 3, "starts with 3 lives");
+      setupRound({ required: "a" });
+      submitWord("go");                                   // invalid (short) → -1 life
+      ok(state.lives === 2, "one invalid → 2 lives, game continues");
+      submitWord("go");                                   // -1
+      submitWord("go");                                   // -1 → game over
+      ok(state.lives <= 0, "third invalid drops lives to 0");
+      ok(state.playing === false, "game stops after 3rd mistake");
+      ok(state.endReason === "mistakes", "end reason is 'mistakes'");
+    });
+
+    // ---- Req 6: timer ------------------------------------------------------
+    test("R6 — timer: a round lasts 3 minutes", () => {
+      ok(TIME_LIMIT === 180, "time limit is 180s (3:00)");
+      startGame();
+      ok(state.timeLeft === 180, "startGame initializes the clock to 3:00");
+      clearInterval(state.timerId);   // stop the real interval started by startGame
+      state.playing = false;
+    });
+
+    // ---- Req 7: scoring ----------------------------------------------------
+    test("R7 — scoring: each valid word is worth 1 point", () => {
+      setupRound({ required: "t" });
+      submitWord("tree");
+      ok(state.score === 1, "valid word scores +1");
+      ok(state.current === "tree", "current word advances to the played word");
+      ok(state.required === "e", "next required letter is the last letter played");
+    });
+
+    // ---- Req 8: blocklist --------------------------------------------------
+    test("R8 — blocklist: blocked words aren't seeds, suggestions, or accepted", () => {
+      ok(SEED_POOL.length > 0, "seed pool is non-empty");
+      ok(SEED_POOL.every(w => !BLOCKED.has(w)), "no blocked word is in the starting-word pool");
+
+      // With BLOCK_ENABLED, a blocked word is rejected and given NO typo hint
+      // (game.js classify() short-circuits blocked words before the suggester).
+      let blocked = null;
+      for (const b of BLOCKED) { if (b.length >= 3 && WORDS.has(b)) { blocked = b; break; } }
+      if (blocked) {
+        setupRound({ required: blocked[0] });
+        const r = classify(blocked);
+        ok(r && r.reason === "unknown", `blocked word '${blocked}' is not accepted`);
+        ok(r && !r.suggestion, "blocked word yields no suggestion (never surfaced as a hint)");
+      } else {
+        ok(true, "(no in-dictionary blocked word available to test acceptance — skipped)");
+      }
+    });
+
+    // ---- Req 9: typo help --------------------------------------------------
+    test("R9 — typo help: an invalid word suggests the nearest common word", () => {
+      setupRound({ required: "a" });          // 'aple' is a 1-edit typo of real words
+      const r = classify("aple");
+      ok(r && r.reason === "unknown", "misspelling is flagged invalid");
+      ok(r && r.suggestion, "a suggestion is offered");
+      if (r && r.suggestion) {
+        ok(WORDS.has(r.suggestion), `suggestion '${r.suggestion}' is a real word`);
+        ok(edits1("aple").has(r.suggestion), "suggestion is exactly one edit from what was typed");
+        ok(r.suggestion[0] === "a", "suggestion prefers a legal next move (starts with required letter)");
+      }
+    });
+
+    // ---- Req 10: starting word --------------------------------------------
+    test("R10 — starting word: approachable, valid, never blocked", () => {
+      ok(SEED_POOL.every(w => w.length >= 4 && w.length <= 6), "seeds are 4–6 letters");
+      ok(SEED_POOL.every(w => WORDS.has(w) && !BLOCKED.has(w)), "seeds are real words and not blocked");
+      ok(SEED_POOL.every(w => !"qxyz".includes(w[w.length - 1])), "seeds end on a followable letter");
+      ok(SEED_POOL.every(w => FREQ_RANK.has(w) && FREQ_RANK.get(w) < 3000), "seeds drawn from the 3000 most common words");
+      let allInPool = true;
+      for (let i = 0; i < 100; i++) { if (!SEED_POOL.includes(randomSeed())) allInPool = false; }
+      ok(allInPool, "randomSeed() always returns a word from the pool");
+    });
+
+    // ---- render ------------------------------------------------------------
+    let passed = 0, failed = 0;
+    const out = document.getElementById("results");
+    for (const t of results) {
+      const div = document.createElement("div");
+      div.className = "test";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = t.name;
+      div.appendChild(name);
+      for (const it of t.items) {
+        it.pass ? passed++ : failed++;
+        const p = document.createElement("div");
+        p.className = "item " + (it.pass ? "ok" : "bad");
+        p.textContent = it.msg;
+        div.appendChild(p);
+      }
+      out.appendChild(div);
+    }
+    const sum = document.getElementById("summary");
+    sum.className = failed ? "fail" : "pass";
+    sum.textContent = `${passed} passed, ${failed} failed — ${results.length} requirements covered`;
+    document.title = `${failed ? "✗" : "✓"} Shiritori tests (${passed}/${passed + failed})`;
+    console.log(`Shiritori tests: ${passed} passed, ${failed} failed`);
+  })();
+  </script>
+</body>
+</html>

@@ -38,5 +38,13 @@ requirements, and decisions; `README.md` for architecture and deploy.
   so before building — don't silently expand scope.
 - **`bugs.md` is the feedback queue.** "Work through bugs.md" means: read it, fix
   top to bottom, move each fixed item to the Fixed section with a note.
-- **No tests exist yet.** When asked to add them, target the 10 functional
-  requirements in `DESIGN.md` against `game.js` — those are the spec.
+- **Tests live in `test.html`** — they cover the 10 functional requirements in
+  `DESIGN.md` against the real (unmodified) `game.js`. Double-click to run in a
+  browser, or run headlessly and read the `#summary`:
+
+  ```
+  msedge --headless --dump-dom "file:///C:/Projects/shiritori/test.html"
+  ```
+
+  (full path on Windows: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`).
+  When you add a behavior, add or update its requirement test here.

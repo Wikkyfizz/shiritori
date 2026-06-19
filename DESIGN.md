@@ -85,9 +85,10 @@ Format: Context / Options / Decision / Consequences.
 ## Milestones
 
 - **M1 — Rules engine** ✅ done (in `game.js`)
-  - ⚠️ **No tests yet.** Highest-leverage next step: add unit tests for the 10
-    functional requirements above *before* building further. The rules are pure
-    logic — ideal to test, and the tests double as the spec.
+  - ✅ **Tested.** `test.html` covers all 10 functional requirements above
+    (double-click to run — no build step; pass/fail shows in the page + title).
+    Tests load the real `game.js` unmodified against a hidden mirror of the DOM,
+    so they exercise the shipped code, not a copy.
 - **M2 — Single-device UI + local leaderboard** ✅ done (`index.html`,
   localStorage via `leaderboard.js`)
 - **M3 — Shared leaderboard (Supabase)** ⏳ pending — only `leaderboard.js`

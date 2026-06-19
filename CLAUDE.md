@@ -36,8 +36,11 @@ requirements, and decisions; `README.md` for architecture and deploy.
 - **Thin slices.** One testable behavior per change so the diff stays reviewable.
 - **`DESIGN.md` is the brief.** If a request conflicts with a non-goal there, say
   so before building — don't silently expand scope.
-- **`bugs.md` is the feedback queue.** "Work through bugs.md" means: read it, fix
-  top to bottom, move each fixed item to the Fixed section with a note.
+- **Intake lives in GitHub Issues**, not a file. Bugs use the `bug` label,
+  design/feature changes use `enhancement`; group by milestone. Read them with
+  `gh issue list` / `gh issue view <n>`. "Work the backlog" = pick up open
+  issues, fix, and close with a commit reference. A substantial `enhancement`
+  gets a short RFC + an ADR in `DESIGN.md` before implementation.
 - **Tests live in `test.html`** — they cover the 10 functional requirements in
   `DESIGN.md` against the real (unmodified) `game.js`. Double-click to run in a
   browser, or run headlessly and read the `#summary`:

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shiritori — dark arcade reskin preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Kosugi+Maru&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { display: block; }
+    .showcase { max-width: 540px; margin: 0 auto; }
+    .state-label { font-family: var(--font-display); color: var(--muted); text-align: center; margin: 26px 0 2px; font-size: .8rem; text-transform: uppercase; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+<div class="showcase">
+
+  <p class="state-label">In play — with live score chase</p>
+  <main class="app">
+    <section class="screen">
+      <button class="help" type="button" aria-label="How to play">?</button>
+      <div class="hud">
+        <div class="hud-item"><span class="label">Time</span><span id="timer">2:14</span></div>
+        <div class="hud-item"><span class="label">Score</span><span id="score">8</span></div>
+        <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️🖤</span></div>
+      </div>
+      <div class="chain">
+        <div class="last-word"><span class="label">Last word</span><span id="current-word">orange</span></div>
+        <div class="need-letter"><span class="label">Starts with</span><span id="required-letter">E</span></div>
+      </div>
+      <div id="entry-wrap">
+        <form id="entry-form" autocomplete="off">
+          <input id="word-input" type="text" placeholder="your word…" value="elephant" />
+          <button type="submit" class="primary">Go</button>
+        </form>
+      </div>
+      <p class="message good"><span class="msg-en">Nice! +1</span><span class="msg-jp">いいね！+1</span></p>
+
+      <!-- live chase ladder (replaces the leaderboard during a run) -->
+      <div class="chase">
+        <div class="chase-head">
+          <span class="chase-title">Climb the ranks</span>
+          <span class="chase-target">Record · Yuki 14</span>
+        </div>
+        <ul class="chase-list">
+          <li class="chase-row"><span class="chase-rank">1</span><span class="chase-name">Yuki</span><span class="chase-pts">14</span></li>
+          <li class="chase-row"><span class="chase-rank">2</span><span class="chase-name">Haru</span><span class="chase-pts">11</span></li>
+          <li class="chase-row next"><span class="chase-rank">3</span><span class="chase-name">Sora</span><span class="chase-delta">+1 to pass</span><span class="chase-pts">9</span></li>
+          <li class="chase-row you"><span class="chase-rank">4</span><span class="chase-name">You</span><span class="chase-pts">8</span></li>
+          <li class="chase-row passed"><span class="chase-rank">5</span><span class="chase-name">Ren <span class="chase-check">✓</span></span><span class="chase-pts">7</span></li>
+          <li class="chase-row passed"><span class="chase-rank">6</span><span class="chase-name">Mio <span class="chase-check">✓</span></span><span class="chase-pts">5</span></li>
+        </ul>
+        <p class="chase-toast">▲ Passed Ren! You're 4th.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="state-label">Game over</p>
+  <main class="app">
+    <section class="screen">
+      <h2>Game Over</h2>
+      <p class="end-reason"><span class="er-en">⏰ Time's up!</span><span class="er-jp">じかんぎれ！</span></p>
+      <p class="final">Score: <strong id="final-score">9</strong> <span class="jp">スコア</span></p>
+      <div id="mistakes-review">
+        <h3>Review these / <span class="jp-inline">ふくしゅう</span></h3>
+        <ul class="review-list">
+          <li><span class="bad-word">elefant</span> → <span class="good-word">elephant</span></li>
+          <li><span class="bad-word">tomatoe</span> → <span class="good-word">tomato</span></li>
+        </ul>
+      </div>
+      <form id="save-form">
+        <input id="name-input" type="text" maxlength="16" placeholder="your name / なまえ" />
+        <button type="submit" class="primary">Save / <span class="jp-inline">ほぞん</span></button>
+      </form>
+      <button id="again-btn" class="link">Play again / <span class="jp-inline">もういちど</span></button>
+
+      <section class="leaderboard">
+        <h2>Top 20</h2>
+        <ol id="leaderboard-list">
+          <li><span class="lb-name">Yuki</span><span class="lb-score">14</span></li>
+          <li><span class="lb-name">Haru</span><span class="lb-score">11</span></li>
+          <li><span class="lb-name">You</span><span class="lb-score">9</span></li>
+          <li><span class="lb-name">Sora</span><span class="lb-score">9</span></li>
+          <li><span class="lb-name">Ren</span><span class="lb-score">7</span></li>
+        </ol>
+      </section>
+    </section>
+  </main>
+
+</div>
+</body>
+</html>

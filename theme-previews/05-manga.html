@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shiritori — Manga / Comic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;700;800&family=Kosugi+Maru&display=swap" rel="stylesheet" />
+<style>
+/* ===== MANGA / COMIC (wildcard). black ink panels, halftone screentone,
+   one spot-red, speech-bubble feedback. high contrast = very legible. ===== */
+:root{
+  --ink:#16130f; --paper:#fbf7ec; --card:#ffffff;
+  --red:#e2342f; --red-deep:#a81f1b; --good:#1d9d52; --muted:#6f685c;
+  --tone:rgba(22,19,15,.10);
+  --fd:"Bangers",system-ui,cursive; --fb:"Nunito",system-ui,sans-serif; --fj:"Kosugi Maru",sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--fb);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(var(--tone) 1.4px, transparent 1.5px);
+  background-size:11px 11px;background-attachment:fixed;}
+.showcase{max-width:540px;margin:0 auto;padding:10px 0 64px;}
+.state-label{font-family:var(--fd);text-align:center;margin:32px 0 6px;font-size:1rem;letter-spacing:3px;color:var(--red);text-transform:uppercase;}
+.app{width:100%;max-width:500px;margin:0 auto;padding:22px 18px 30px;text-align:center;}
+.screen{position:relative;}
+.jp,.jp-inline,.msg-jp,.er-jp{font-family:var(--fj);}
+.jp{display:block;margin-top:6px;} .jp-inline{font-size:.9em;}
+
+/* hard ink panel + offset shadow, used widely */
+.ink{background:var(--card);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);}
+
+h1{font-family:var(--fd);font-size:3.6rem;letter-spacing:2px;margin:8px 0 4px;color:var(--red);
+  -webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg);}
+.subtitle{font-weight:700;margin:16px 0 24px;line-height:1.5;}
+h2{font-family:var(--fd);font-size:2.4rem;letter-spacing:2px;margin:4px 0 8px;-webkit-text-stroke:1.5px var(--ink);color:var(--red);text-shadow:3px 3px 0 var(--ink);}
+
+button{font:inherit;cursor:pointer;}
+.primary{font-family:var(--fd);font-size:1.3rem;letter-spacing:1px;color:#fff;background:var(--red);
+  border:3px solid var(--ink);border-radius:6px;padding:11px 26px;box-shadow:4px 4px 0 var(--ink);transition:transform .05s,box-shadow .05s;}
+.primary:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink);}
+.big{font-size:1.7rem;padding:14px 46px;}
+.link{display:block;margin:14px auto 0;background:none;border:0;font-family:var(--fd);font-size:1.1rem;letter-spacing:1px;color:var(--ink);}
+.help{position:absolute;top:-2px;right:0;width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid var(--ink);
+  color:var(--red);font-family:var(--fd);font-size:1.3rem;box-shadow:3px 3px 0 var(--ink);}
+
+.hud{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:3px solid var(--ink);
+  border-radius:8px;padding:12px 8px;margin:24px 0 16px;box-shadow:5px 5px 0 var(--ink);}
+.hud-item{flex:1;display:flex;flex-direction:column;gap:2px;}
+.label{font-family:var(--fd);font-size:.78rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;}
+#timer,#score{font-family:var(--fd);font-size:1.9rem;letter-spacing:1px;}
+#score{color:var(--red);} #lives{font-size:1.15rem;}
+
+.chain{display:flex;gap:12px;margin-bottom:16px;}
+.last-word{flex:1;background:var(--card);border:3px solid var(--ink);border-radius:8px;padding:14px;
+  box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;gap:3px;justify-content:center;}
+.last-word .label,.need-letter .label{font-family:var(--fd);font-size:.74rem;letter-spacing:1px;color:var(--muted);}
+#current-word{font-family:var(--fd);font-size:1.9rem;letter-spacing:1px;word-break:break-all;}
+.need-letter{flex:0 0 98px;background:var(--ink);border:3px solid var(--ink);border-radius:8px;padding:10px;
+  box-shadow:5px 5px 0 var(--red);display:flex;flex-direction:column;gap:2px;justify-content:center;}
+.need-letter .label{color:#cfc8ba;}
+#required-letter{font-family:var(--fd);font-size:3rem;color:#fff;line-height:1;-webkit-text-stroke:1px var(--red);}
+
+form{display:flex;gap:10px;}
+input{flex:1;font:inherit;font-weight:700;font-size:1.05rem;padding:13px 14px;border:3px solid var(--ink);
+  border-radius:8px;background:#fff;color:var(--ink);}
+input::placeholder{color:var(--muted);} input:focus{outline:none;box-shadow:4px 4px 0 var(--ink);}
+
+/* speech-bubble feedback */
+.message{position:relative;min-height:2.4em;margin:22px auto 0;max-width:90%;}
+.message .msg-en{display:inline-block;font-family:var(--fd);font-size:1.4rem;letter-spacing:1px;
+  background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 20px;box-shadow:4px 4px 0 var(--ink);}
+.message.good .msg-en{color:var(--good);} .message.bad .msg-en{color:var(--red);}
+.message .msg-en::after{content:"";position:absolute;left:34px;bottom:-14px;width:18px;height:18px;
+  background:#fff;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg);}
+.msg-jp{display:block;font-family:var(--fj);font-size:.85rem;color:var(--muted);margin-top:18px;font-weight:600;}
+
+.chase{margin-top:24px;text-align:left;}
+.chase-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
+.chase-title{font-family:var(--fd);font-size:1.3rem;letter-spacing:1px;}
+.chase-target{font-family:var(--fd);font-size:.9rem;letter-spacing:1px;color:var(--red);}
+.chase-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+.chase-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);
+  border:3px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink);}
+.chase-rank{font-family:var(--fd);font-size:1.1rem;color:var(--muted);min-width:24px;}
+.chase-name{flex:1;font-weight:800;} .chase-pts{font-family:var(--fd);font-size:1.2rem;}
+.chase-row.next{border-style:dashed;}
+.chase-delta{font-family:var(--fd);font-size:.78rem;letter-spacing:1px;color:#fff;background:var(--red);
+  border:2px solid var(--ink);border-radius:6px;padding:2px 8px;}
+.chase-row.you{background:var(--ink);} .chase-row.you *{color:#fff;} .chase-row.you .chase-pts{color:#ffd23f;}
+.chase-row.passed{opacity:.9;} .chase-row.passed .chase-rank{color:var(--red);} .chase-check{color:var(--good);}
+.chase-toast{margin:14px 0 0;text-align:center;font-family:var(--fd);font-size:1.2rem;letter-spacing:1px;color:var(--red);}
+
+.end-reason{margin:6px 0 14px;}
+.er-en{display:block;font-family:var(--fd);font-size:1.6rem;letter-spacing:1px;}
+.er-jp{display:block;font-size:.85rem;color:var(--muted);font-family:var(--fj);margin-top:4px;font-weight:600;}
+.final{font-size:1.2rem;font-weight:800;} #final-score{font-family:var(--fd);font-size:2rem;color:var(--red);}
+.final .jp{display:inline;font-size:.85rem;color:var(--muted);}
+#mistakes-review{margin:20px 0;text-align:left;}
+#mistakes-review h3{text-align:center;font-family:var(--fd);font-size:1.05rem;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+.review-list{list-style:none;padding:0;margin:0;}
+.review-list li{background:var(--card);border:3px solid var(--ink);border-radius:8px;padding:9px 14px;margin-bottom:8px;box-shadow:3px 3px 0 var(--ink);font-weight:700;}
+.bad-word{color:var(--red);text-decoration:line-through;} .good-word{color:var(--good);font-weight:800;}
+.leaderboard{margin-top:36px;text-align:left;}
+.leaderboard h2{text-align:center;font-size:1.7rem;margin-bottom:16px;}
+#leaderboard-list{list-style:none;padding:0;margin:0;counter-reset:rank;}
+#leaderboard-list li{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;
+  background:var(--card);border:3px solid var(--ink);border-radius:8px;margin-bottom:8px;box-shadow:3px 3px 0 var(--ink);counter-increment:rank;font-weight:700;}
+#leaderboard-list li::before{content:counter(rank);font-family:var(--fd);font-size:1.2rem;color:var(--muted);min-width:28px;}
+#leaderboard-list li:nth-child(1)::before{color:var(--red);}
+.lb-name{flex:1;margin-left:6px;} .lb-score{font-family:var(--fd);font-size:1.2rem;color:var(--red);}
+</style>
+</head>
+<body>
+<div class="showcase">
+  <p class="state-label">Start</p>
+  <main class="app"><section class="screen">
+    <h1>Shiritori</h1>
+    <p class="subtitle">English word chain — each word starts with the last letter of the one before.</p>
+    <button class="primary big">Start / スタート</button>
+    <button class="link">How to play / あそびかた</button>
+  </section></main>
+
+  <p class="state-label">In play — with live score chase</p>
+  <main class="app"><section class="screen">
+    <button class="help" type="button">?</button>
+    <div class="hud">
+      <div class="hud-item"><span class="label">Time</span><span id="timer">2:14</span></div>
+      <div class="hud-item"><span class="label">Score</span><span id="score">8</span></div>
+      <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️🖤</span></div>
+    </div>
+    <div class="chain">
+      <div class="last-word"><span class="label">Last word</span><span id="current-word">orange</span></div>
+      <div class="need-letter"><span class="label">Starts</span><span id="required-letter">E</span></div>
+    </div>
+    <div id="entry-wrap"><form><input type="text" value="elephant" /><button class="primary">Go</button></form></div>
+    <p class="message good"><span class="msg-en">Nice! +1</span><span class="msg-jp">いいね！+1</span></p>
+    <div class="chase">
+      <div class="chase-head"><span class="chase-title">Climb the ranks</span><span class="chase-target">Record · Yuki 14</span></div>
+      <ul class="chase-list">
+        <li class="chase-row"><span class="chase-rank">1</span><span class="chase-name">Yuki</span><span class="chase-pts">14</span></li>
+        <li class="chase-row"><span class="chase-rank">2</span><span class="chase-name">Haru</span><span class="chase-pts">11</span></li>
+        <li class="chase-row next"><span class="chase-rank">3</span><span class="chase-name">Sora</span><span class="chase-delta">+1 to pass</span><span class="chase-pts">9</span></li>
+        <li class="chase-row you"><span class="chase-rank">4</span><span class="chase-name">You</span><span class="chase-pts">8</span></li>
+        <li class="chase-row passed"><span class="chase-rank">5</span><span class="chase-name">Ren <span class="chase-check">✓</span></span><span class="chase-pts">7</span></li>
+        <li class="chase-row passed"><span class="chase-rank">6</span><span class="chase-name">Mio <span class="chase-check">✓</span></span><span class="chase-pts">5</span></li>
+      </ul>
+      <p class="chase-toast">▲ Passed Ren! You're 4th.</p>
+    </div>
+  </section></main>
+
+  <p class="state-label">Game over</p>
+  <main class="app"><section class="screen">
+    <h2>Game Over</h2>
+    <p class="end-reason"><span class="er-en">⏰ Time's up!</span><span class="er-jp">じかんぎれ！</span></p>
+    <p class="final">Score: <strong id="final-score">9</strong> <span class="jp">スコア</span></p>
+    <div id="mistakes-review"><h3>Review these / <span class="jp-inline">ふくしゅう</span></h3>
+      <ul class="review-list">
+        <li><span class="bad-word">elefant</span> → <span class="good-word">elephant</span></li>
+        <li><span class="bad-word">tomatoe</span> → <span class="good-word">tomato</span></li>
+      </ul></div>
+    <form><input type="text" placeholder="your name / なまえ" /><button class="primary">Save / <span class="jp-inline">ほぞん</span></button></form>
+    <button class="link">Play again / もういちど</button>
+    <section class="leaderboard"><h2>Top 20</h2>
+      <ol id="leaderboard-list">
+        <li><span class="lb-name">Yuki</span><span class="lb-score">14</span></li>
+        <li><span class="lb-name">Haru</span><span class="lb-score">11</span></li>
+        <li><span class="lb-name">You</span><span class="lb-score">9</span></li>
+        <li><span class="lb-name">Sora</span><span class="lb-score">9</span></li>
+        <li><span class="lb-name">Ren</span><span class="lb-score">7</span></li>
+      </ol></section>
+  </section></main>
+</div>
+</body>
+</html>

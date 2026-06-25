@@ -45,6 +45,8 @@ Each of these should become a unit test against the rules in `game.js`:
    (ranked via `freq.js`).
 10. **Starting word** — the opening word is approachable (drawn from the
     frequency list) and never a blocked word.
+11. **Theme persistence** — the selected skin (Pixel / Ghibli) is remembered
+    across sessions (localStorage). See ADR-003.
 
 ## Non-functional requirements
 
@@ -52,6 +54,8 @@ Each of these should become a unit test against the rules in `game.js`:
 - Runs from a double-click (all data bundled).
 - Free-tier hosting (GitHub Pages → Supabase free tier).
 - No PII stored beyond a chosen display name (cap 16 chars).
+- The play layout collapses to a single column at small widths (phones / small
+  Chromebooks) — no horizontal scroll. See ADR-004.
 
 ---
 
@@ -80,6 +84,38 @@ Format: Context / Options / Decision / Consequences.
 - **Consequences / rationale:** _Brandon to fill in — why Supabase over Firebase?
   Writing this down is the learning rep._
 
+### ADR-003 — Two skins via CSS custom properties + a body-class toggle
+
+- **Context:** #3 resolved to offering **two user-switchable themes** — *Pixel*
+  (arcade) and *Ghibli* (forest) — over one shared layout, rather than picking a
+  single look. Need a theming mechanism that keeps the **no-build** non-goal.
+- **Options:** (a) two separate stylesheets swapped via `<link>`; (b) a CSS
+  preprocessor / build that generates per-theme files; (c) CSS **custom
+  properties** keyed off a `body` class, switched at runtime.
+- **Decision:** (c). All theme tokens are CSS variables defined under
+  `body.pixel` / `body.ghibli`; ~4 lines of JS swap the class and persist the
+  choice in `localStorage`. One stylesheet, no build.
+- **Consequences:** Most differences are variable-driven; the genuinely
+  structural ones (pixel hard edges vs. Ghibli rounded, the two fun-zones,
+  display fonts) are theme-scoped rules. A third theme later = one more token
+  block + a few scoped overrides. Preserves the double-click / no-build
+  property. Slightly larger single stylesheet. Spike:
+  `theme-previews/11-themed-toggle.html`.
+
+### ADR-004 — Wide 3-column play layout, collapsing to one column
+
+- **Context:** On a laptop the single-column play wastes the space either side.
+  The redesign adds a **word-chain tracker** (left) and the **live scoreboard**
+  (right) flanking the play area, plus a fun-zone below it.
+- **Options:** (a) keep single column; (b) 3 columns on wide screens, stacking
+  to one column on small screens.
+- **Decision:** (b). Deploy target is personal computers, so the wide layout is
+  the primary form; it **must** collapse to a single stacked column on phones /
+  small Chromebooks.
+- **Consequences:** Uses laptop space well; adds a media-query breakpoint and
+  must be tested at small widths (nothing clipped, no horizontal scroll). The
+  play area stays usable standalone if the rails are hidden.
+
 ---
 
 ## Milestones
@@ -95,3 +131,24 @@ Format: Context / Options / Decision / Consequences.
   changes (README, phase 3)
 - **M4 — Deploy to GitHub Pages** ⏳ pending — **target 2026-07-03** (before the
   mid-July break, for the in-school trial)
+
+### Redesign scope (ships within M4)
+
+The dual-theme arcade redesign (issues #1, #2, #3 + the new layout / word-tracker
+/ fun-zone / red-flash-bug issues). To protect the Jul 3 trial it ships as an
+**MVP cut** — correct and themed, but with polish deferred:
+
+**In for the trial (static-but-correct):**
+- Two themes (Pixel, Ghibli) + user toggle, choice persisted (ADR-003).
+- 3-column play layout, collapsing to one column on small screens (ADR-004).
+- Word-chain tracker (from the current round).
+- Scoreboard: top-3 pinned + embellished; player climbs from 0.
+- Fun-zone: ambient only (no score reactivity).
+- Game Over screen, themed (#1).
+- Fix the input-flashes-red bug.
+
+**Fast-follow (post-deploy, explicitly deferred — do NOT let these gate Jul 3):**
+- Fun-zone score reactivity (ship advances / spirit reacts on a point).
+- Full live climb vs *shared* scores — depends on M3 (Supabase); until then the
+  climb chases the device's saved scores.
+- Visual polish, incl. any word-entry emphasis (kept modest for now).

@@ -30,6 +30,8 @@ const state = {
   lives: START_LIVES,
   timeLeft: TIME_LIMIT,
   used: new Set(),
+  chain: [],        // ordered words this round (for the tracker)
+  topScores: [],    // leaderboard loaded at round start (for the climb)
   mistakes: [],     // { word, reason, suggestion? }
   endReason: null,  // 'time' | 'mistakes'
   timerId: null,
@@ -51,12 +53,74 @@ function render() {
   el("lives").textContent = "❤️".repeat(state.lives) + "🖤".repeat(START_LIVES - state.lives);
   el("current-word").textContent = state.current;
   el("required-letter").textContent = up(state.required);
+  renderScoreboard();
 }
 
 function renderTimer() {
   const m = Math.floor(state.timeLeft / 60);
   const s = String(state.timeLeft % 60).padStart(2, "0");
   el("timer").textContent = `${m}:${s}`;
+}
+
+// --- side rails (guarded: no-op where the elements aren't present, e.g. tests) ---
+
+// Word-chain tracker — newest word on top.
+function renderChain() {
+  const box = el("wordchain");
+  if (!box) return;
+  box.innerHTML = state.chain.slice().reverse()
+    .map((w, i) => `<li class="${i === 0 ? "now" : ""}">${escapeHtml(w)}</li>`)
+    .join("");
+}
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+// Scoreboard — top 3 pinned + a "climb" of the player rising past saved scores.
+function renderScoreboard() {
+  const podiumEl = el("podium");
+  const climbEl = el("climb");
+  if (!podiumEl && !climbEl) return;
+  const scores = state.topScores || [];     // descending
+  const medals = ["🥇", "🥈", "🥉"];
+
+  if (podiumEl) {
+    podiumEl.innerHTML = scores.length
+      ? scores.slice(0, 3).map((s, i) =>
+          `<li class="pod p${i + 1}"><span class="medal">${medals[i]}</span>` +
+          `<span class="pod-name">${escapeHtml(s.name)}</span>` +
+          `<span class="pod-pts">${s.score}</span></li>`).join("")
+      : `<li class="pod empty">Be the first!</li>`;
+  }
+
+  if (climbEl) {
+    const me = state.score;
+    const rank = scores.filter(s => s.score > me).length + 1;
+    const passed = scores.filter(s => s.score < me).slice(0, 4); // scores desc → nearest below first
+
+    let hint;
+    if (scores.length < 3)      hint = "set the record!";
+    else if (rank > 3)          hint = `+${scores[2].score - me + 1} to 🥉`;
+    else                        hint = "top 3! 🏆";
+
+    climbEl.innerHTML =
+      `<li class="cl you"><span class="r">${rank}</span><span class="n">You</span>` +
+      `<span class="hint">${hint}</span><span class="p">${me}</span></li>` +
+      passed.map(s =>
+        `<li class="cl passed"><span class="r"></span>` +
+        `<span class="n">${escapeHtml(s.name)} <span class="ck">✓</span></span>` +
+        `<span class="p">${s.score}</span></li>`).join("");
+
+    const label = el("climb-label");
+    if (label) label.textContent = `The climb ↑ you're ${ordinal(rank)}`;
+  }
+}
+
+async function loadScoreboard() {
+  state.topScores = await getTopScores();
+  renderScoreboard();
 }
 
 // Bilingual message under the input. Both args are HTML (caller escapes input).
@@ -89,8 +153,11 @@ function startGame() {
   });
   state.required = state.current[state.current.length - 1];
   state.used.add(state.current);
+  state.chain = [state.current];
   render();
+  renderChain();
   renderTimer();
+  loadScoreboard();          // async; renders the rail when ready
   setMessage(" ", "");
   showScreen("game");
   el("word-input").value = "";
@@ -233,7 +300,9 @@ function submitWord(raw) {
     state.used.add(word);
     state.current = word;
     state.required = word[word.length - 1];
+    state.chain.push(word);
     render();
+    renderChain();
     setMessage("Nice! +1", "いいね！+1", "good");
     const input = el("word-input");
     input.classList.remove("shake");   // clear any leftover error highlight

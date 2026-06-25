@@ -6,53 +6,93 @@
   <title>English Shiritori</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Kosugi+Maru&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@500;700;900&family=Kosugi+Maru&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <main class="app">
-    <h1>Shiritori</h1>
-    <p class="subtitle">
-      English word chain — each word starts with the last letter of the one before.
-      <span class="jp">えいごの しりとり！<ruby>前<rt>まえ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>最後<rt>さいご</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>で つなげよう。</span>
-    </p>
+<body class="pixel">
 
-    <section id="start-screen" class="screen">
+  <div class="toggle" role="group" aria-label="Theme">
+    <button data-theme="pixel" class="active" type="button">🚀 Pixel</button>
+    <button data-theme="ghibli" type="button">🌳 Ghibli</button>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ============ START ============ -->
+    <section id="start-screen" class="screen app center">
+      <h1>Shiritori</h1>
+      <p class="subtitle">
+        English word chain — each word starts with the last letter of the one before.
+        <span class="jp">えいごの しりとり！<ruby>前<rt>まえ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>最後<rt>さいご</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>で つなげよう。</span>
+      </p>
       <button id="start-btn" class="primary big">Start / <span class="jp-inline">スタート</span></button>
       <button id="how-to-btn" class="link" type="button">How to play / <span class="jp-inline">あそびかた</span></button>
     </section>
 
-    <section id="game-screen" class="screen hidden">
-      <button id="help-btn" class="help" type="button" aria-label="How to play">?</button>
+    <!-- ============ IN PLAY (3-column) ============ -->
+    <div id="game-screen" class="screen play-wrap hidden">
 
-      <div class="hud">
-        <div class="hud-item"><span class="label">Time</span><span id="timer">3:00</span></div>
-        <div class="hud-item"><span class="label">Score</span><span id="score">0</span></div>
-        <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️❤️</span></div>
-      </div>
+      <aside class="rail rail-left">
+        <div class="rail-head">Word chain<span class="jp-inline">れんさ</span></div>
+        <ol id="wordchain" class="wordchain"></ol>
+      </aside>
 
-      <div class="chain">
-        <div class="last-word">
-          <span class="label">Last word</span>
-          <span id="current-word">—</span>
+      <div class="center-col">
+        <main class="app">
+          <button id="help-btn" class="help" type="button" aria-label="How to play">?</button>
+
+          <div class="hud">
+            <div class="hud-item"><span class="label">Time</span><span id="timer">3:00</span></div>
+            <div class="hud-item"><span class="label">Score</span><span id="score">0</span></div>
+            <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️❤️</span></div>
+          </div>
+
+          <div class="chain">
+            <div class="last-word">
+              <span class="label">Last word</span>
+              <span id="current-word">—</span>
+            </div>
+            <div class="need-letter">
+              <span class="label">Starts</span>
+              <span id="required-letter">?</span>
+            </div>
+          </div>
+
+          <div id="entry-wrap" class="entry">
+            <form id="entry-form" autocomplete="off">
+              <input id="word-input" type="text" placeholder="your word…"
+                     autocapitalize="none" autocorrect="off" spellcheck="false" />
+              <button type="submit" class="primary">Go</button>
+            </form>
+          </div>
+          <p id="message" class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
+        </main>
+
+        <!-- ambient fun zone (one shown per theme) -->
+        <div class="funzone fz-pixel" aria-hidden="true">
+          <span class="fz-label">★ deep space</span>
+          <span class="stars"></span>
+          <div class="planet"></div>
+          <div class="ship"><span class="wing"></span><span class="hull"></span><span class="cockpit"></span><span class="thrust"></span></div>
         </div>
-        <div class="need-letter">
-          <span class="label">Starts with</span>
-          <span id="required-letter">?</span>
+        <div class="funzone fz-ghibli" aria-hidden="true">
+          <span class="fz-label">🌿 enchanted grove</span>
+          <span class="ffly"></span>
+          <div class="treesback"></div><div class="treesfront"></div><div class="grass"></div>
+          <div class="spirit"></div>
         </div>
       </div>
 
-      <div id="entry-wrap">
-        <form id="entry-form" autocomplete="off">
-          <input id="word-input" type="text" placeholder="your word…" autofocus
-                 autocapitalize="none" autocorrect="off" spellcheck="false" />
-          <button type="submit" class="primary">Go</button>
-        </form>
-      </div>
-      <p id="message" class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
-    </section>
+      <aside class="rail rail-right">
+        <div class="rail-head">Top scores<span class="jp-inline">スコア</span></div>
+        <ol id="podium" class="podium"></ol>
+        <div id="climb-label" class="climb-label">The climb ↑</div>
+        <ol id="climb" class="climb"></ol>
+      </aside>
+    </div>
 
-    <section id="over-screen" class="screen hidden">
+    <!-- ============ GAME OVER ============ -->
+    <section id="over-screen" class="screen app center hidden">
       <h2>Game Over</h2>
       <p id="end-reason" class="end-reason"></p>
       <p class="final">
@@ -65,13 +105,14 @@
         <button type="submit" class="primary">Save / <span class="jp-inline">ほぞん</span></button>
       </form>
       <button id="again-btn" class="link">Play again / <span class="jp-inline">もういちど</span></button>
+
+      <section class="leaderboard">
+        <h2>Top 20</h2>
+        <ol id="leaderboard-list"><li class="empty">No scores yet.</li></ol>
+      </section>
     </section>
 
-    <section class="leaderboard">
-      <h2>Top 20</h2>
-      <ol id="leaderboard-list"><li class="empty">No scores yet.</li></ol>
-    </section>
-  </main>
+  </div>
 
   <dialog id="instructions">
     <div class="dialog-body">
@@ -100,5 +141,6 @@
   <script src="blocklist.js"></script>
   <script src="leaderboard.js"></script>
   <script src="game.js"></script>
+  <script src="theme.js"></script>
 </body>
 </html>

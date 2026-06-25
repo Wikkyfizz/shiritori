@@ -123,6 +123,16 @@ async function loadScoreboard() {
   renderScoreboard();
 }
 
+// Trigger a funzone character reaction for 1.1 s, then reset.
+function funzoneReact(cls) {
+  document.querySelectorAll(".funzone").forEach(fz => {
+    fz.classList.remove("react-good", "react-bad");
+    void fz.offsetWidth; // restart animation
+    fz.classList.add(cls);
+    setTimeout(() => fz.classList.remove(cls), 1100);
+  });
+}
+
 // Bilingual message under the input. Both args are HTML (caller escapes input).
 function setMessage(en, jp, kind) {
   const m = el("message");
@@ -248,6 +258,7 @@ function handleMistake(word, info) {
   state.lives -= 1;
   render();
   shakeInput();
+  funzoneReact("react-bad");
   state.mistakes.push({ word, reason: info.reason, suggestion: info.suggestion });
   const input = el("word-input");
 
@@ -303,7 +314,8 @@ function submitWord(raw) {
     state.chain.push(word);
     render();
     renderChain();
-    setMessage("Nice! +1", "いいね！+1", "good");
+    setMessage(" ", "");
+    funzoneReact("react-good");
     const input = el("word-input");
     input.classList.remove("shake");   // clear any leftover error highlight
     input.value = "";

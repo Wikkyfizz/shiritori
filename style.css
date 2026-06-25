@@ -26,7 +26,7 @@ body.ghibli{
   --fd:"Zen Maru Gothic",system-ui,sans-serif; --fb:"Zen Maru Gothic",system-ui,sans-serif;
   --ambient:60px 120px #ffe9a8,180px 240px #d8f0a0,300px 90px #ffe9a8,440px 320px #cdeb94,120px 460px #ffe9a8,560px 160px #d8f0a0,680px 380px #ffe9a8,800px 110px #cdeb94,920px 280px #ffe9a8,1040px 440px #d8f0a0,1100px 140px #ffe9a8,240px 600px #d8f0a0,460px 680px #ffe9a8,720px 560px #cdeb94,980px 640px #ffe9a8,340px 520px #ffe9a8,860px 500px #d8f0a0,160px 700px #ffe9a8,600px 640px #cdeb94,1080px 580px #ffe9a8;
   font-family:var(--fb); color:var(--rail-text);
-  background:linear-gradient(180deg,#0d201f 0%,#163a30 30%,#1f4f37 55%,#2c5a32 76%,#3f5a28 100%); background-attachment:fixed;
+  background:linear-gradient(180deg,#0d201f 0%,#163a30 30%,#1f4f37 55%,#2c5a32 76%,#3f5a28 100%);
 }
 body{ margin:0; min-height:100vh; }
 body::before{ content:""; position:fixed; inset:0; z-index:0; pointer-events:none; width:3px; height:3px; background:transparent;
@@ -76,6 +76,7 @@ body.ghibli .primary{ font-size:1rem; border-radius:999px; background:linear-gra
 .primary:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--accent-deep); }
 .primary:disabled{ opacity:.45; cursor:default; box-shadow:none; }
 .primary:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; }
+body.ghibli .primary:hover{ filter:brightness(1.1); transform:translateY(-2px); box-shadow:0 12px 28px rgba(192,126,42,.4); }
 .big{ padding:16px 40px; } body.pixel .big{ font-size:.8rem; } body.ghibli .big{ font-size:1.15rem; }
 .link{ display:block; margin:14px auto 0; background:none; color:var(--accent-deep); font-weight:700; padding:8px; }
 body.pixel .link{ font-family:var(--fd); font-size:.56rem; color:var(--accent); }
@@ -85,8 +86,8 @@ body.pixel .help{ border-radius:0; color:var(--accent); font-family:var(--fd); f
 
 /* ---------- HEADINGS ---------- */
 h1{ margin:10px 0; font-weight:900; color:var(--play-text); }
-body.pixel h1{ font-family:var(--fd); font-size:1.5rem; line-height:1.5; color:var(--accent); text-shadow:3px 3px 0 #ff79dd,5px 5px 0 #000; }
-body.ghibli h1{ font-size:2.5rem; letter-spacing:1px; }
+body.pixel h1{ font-family:var(--fd); font-size:1.5rem; line-height:1.5; color:var(--accent); text-shadow:3px 3px 0 #a78bfa,5px 5px 0 #000; }
+body.ghibli h1{ font-size:2.5rem; letter-spacing:1px; text-shadow:0 0 28px rgba(232,176,74,.3),0 2px 6px rgba(0,0,0,.35); }
 .subtitle{ line-height:1.45; margin:14px 0 22px; color:var(--play-text); }
 body.pixel .subtitle{ font-size:1.3rem; color:#dfe6ff; }
 h2{ margin:4px 0 8px; font-weight:900; color:var(--play-text); }
@@ -98,7 +99,7 @@ body.ghibli h2{ font-size:1.8rem; }
   border-radius:var(--radius-sm); padding:11px 6px; margin:2px 0 14px; }
 .hud-item{ flex:1; display:flex; flex-direction:column; gap:4px; }
 .label{ font-size:.64rem; letter-spacing:1px; color:var(--muted); text-transform:uppercase; font-weight:700; }
-body.pixel .label{ font-family:var(--fd); font-size:.4rem; }
+body.pixel .label{ font-family:var(--fd); font-size:.52rem; }
 #timer,#score{ font-weight:900; color:var(--play-text); } #score{ color:var(--accent-deep); } body.pixel #score{ color:var(--accent); }
 body.pixel #timer, body.pixel #score{ font-family:var(--fd); font-size:1rem; }
 body.ghibli #timer, body.ghibli #score{ font-size:1.45rem; }
@@ -185,7 +186,7 @@ body.pixel .pod.p3{ border-color:#e0a36a; } body.pixel .pod.p3 .pod-name, body.p
 body.ghibli .pod.p2{ background:linear-gradient(180deg,#f3f1ea,#e2ddcf); } body.ghibli .pod.p3{ background:linear-gradient(180deg,#f6e8d6,#e9cfac); }
 .climb-label{ flex:0 0 auto; text-align:center; font-size:.62rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted);
   font-weight:800; margin:2px 0 9px; padding-top:9px; border-top:var(--bw) solid var(--rail-line); }
-body.pixel .climb-label{ font-family:var(--fd); font-size:.44rem; }
+body.pixel .climb-label{ font-family:var(--fd); font-size:.56rem; }
 .climb{ list-style:none; margin:0; padding:0 1px; flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:7px;
   -webkit-mask-image:linear-gradient(#000 80%,transparent); mask-image:linear-gradient(#000 80%,transparent); }
 .cl{ display:flex; align-items:center; gap:7px; padding:8px 9px; border:var(--bw) solid var(--rail-line); border-radius:var(--radius-sm);
@@ -196,7 +197,7 @@ body.pixel .cl{ font-family:var(--fb); font-size:1.15rem; }
 body.pixel .cl.you{ color:var(--accent); background:#0e1638; }
 .cl.you .r, .cl.you .n, .cl.you .p{ color:inherit; }
 .cl .hint{ font-size:.6rem; font-weight:800; color:var(--on-accent); background:var(--accent); border-radius:999px; padding:2px 7px; }
-body.pixel .cl .hint{ font-family:var(--fd); font-size:.36rem; border-radius:0; }
+body.pixel .cl .hint{ font-family:var(--fd); font-size:.48rem; border-radius:0; }
 .cl.passed{ opacity:.55; } .cl.passed .r{ color:var(--accent-deep); } .ck{ color:var(--good); font-weight:900; }
 
 /* ---------- FUN ZONES ---------- */
@@ -244,7 +245,7 @@ body.pixel .er-en{ font-family:var(--fd); font-size:.85rem; color:var(--bad); } 
 #final-score{ font-weight:900; color:var(--accent-deep); } body.pixel #final-score{ font-family:var(--fd); font-size:1rem; color:var(--accent); } body.ghibli #final-score{ font-size:1.55rem; }
 #mistakes-review{ margin:18px 0; text-align:left; }
 #mistakes-review h3{ text-align:center; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--muted); margin-bottom:12px; font-weight:700; }
-body.pixel #mistakes-review h3{ font-family:var(--fd); font-size:.52rem; }
+body.pixel #mistakes-review h3{ font-family:var(--fd); font-size:.6rem; }
 .review-list{ list-style:none; padding:0; margin:0; }
 .review-list li{ background:var(--panel2); border:var(--bw) solid var(--line); border-radius:var(--radius-sm); padding:10px 14px; margin-bottom:8px; font-weight:700; color:var(--play-text); }
 .bad-word{ color:var(--bad); text-decoration:line-through; } .good-word{ color:var(--good); font-weight:900; }
@@ -282,7 +283,7 @@ ruby rt{ font-size:.6em; color:var(--muted); }
 .perf{ display:flex; gap:10px; margin-bottom:14px; }
 .perf-item{ flex:1; background:var(--panel2); border:var(--bw) solid var(--line); border-radius:var(--radius-sm); padding:10px 12px; text-align:center; }
 .perf-label{ display:block; font-size:.62rem; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:3px; }
-body.pixel .perf-label{ font-family:var(--fd); font-size:.4rem; }
+body.pixel .perf-label{ font-family:var(--fd); font-size:.52rem; }
 .perf-word{ font-weight:900; color:var(--play-text); word-break:break-all; }
 body.pixel .perf-word{ font-family:var(--fb); font-size:1.25rem; } body.ghibli .perf-word{ font-size:1.2rem; }
 .over .leaderboard{ margin-top:0; }
@@ -307,4 +308,14 @@ body.pixel .lb-you .lb-name, body.pixel .lb-you .lb-score{ color:var(--accent); 
   .app.center, .app.over, dialog{ width:100%; }
   .over-grid{ flex-direction:column; }
   .over #leaderboard-list{ max-height:260px; }
+}
+@media (max-width: 520px){ .funzone{ display:none; } }
+
+/* ---------- PIXEL START BUTTON PULSE ---------- */
+@media (prefers-reduced-motion: no-preference){
+  body.pixel #start-btn{ animation:arcadepulse 1.8s ease-in-out infinite; }
+  @keyframes arcadepulse{
+    0%,100%{ box-shadow:4px 4px 0 var(--accent-deep),0 0 0 rgba(76,235,244,0); }
+    50%{ box-shadow:4px 4px 0 var(--accent-deep),0 0 22px rgba(76,235,244,.6); }
+  }
 }

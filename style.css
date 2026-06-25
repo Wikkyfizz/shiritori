@@ -275,6 +275,27 @@ dialog::backdrop{ background:rgba(8,7,14,.6); backdrop-filter:blur(3px); }
 .dialog-body .primary{ display:block; width:100%; margin-top:20px; }
 ruby rt{ font-size:.6em; color:var(--muted); }
 
+/* ---------- END SCREEN (two panels, no page scroll) ---------- */
+.app.over{ width:760px; max-width:100%; }
+.over-grid{ display:flex; gap:18px; text-align:left; margin-top:10px; align-items:flex-start; }
+.over-left, .over-right{ flex:1; min-width:0; }
+.perf{ display:flex; gap:10px; margin-bottom:14px; }
+.perf-item{ flex:1; background:var(--panel2); border:var(--bw) solid var(--line); border-radius:var(--radius-sm); padding:10px 12px; text-align:center; }
+.perf-label{ display:block; font-size:.62rem; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:3px; }
+body.pixel .perf-label{ font-family:var(--fd); font-size:.4rem; }
+.perf-word{ font-weight:900; color:var(--play-text); word-break:break-all; }
+body.pixel .perf-word{ font-family:var(--fb); font-size:1.25rem; } body.ghibli .perf-word{ font-size:1.2rem; }
+.over .leaderboard{ margin-top:0; }
+.over #leaderboard-list{ max-height:330px; overflow-y:auto; padding-right:4px; }
+.lb-you{ border-color:var(--accent) !important; background:var(--accent-soft) !important; }
+body.pixel .lb-you{ background:#0e1638 !important; }
+.lb-you .lb-name, .lb-you .lb-score{ color:var(--accent-deep); }
+body.pixel .lb-you .lb-name, body.pixel .lb-you .lb-score{ color:var(--accent); }
+@media (prefers-reduced-motion: no-preference){
+  .lb-you.blink{ animation:blink 1.1s ease-in-out infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.5;} }
+}
+
 /* ---------- RESPONSIVE: collapse to one column ---------- */
 @media (max-width: 880px){
   .play-wrap{ flex-direction:column; align-items:stretch; }
@@ -283,5 +304,7 @@ ruby rt{ font-size:.6em; color:var(--muted); }
   .rail-left{ order:0; } .rail-right{ order:1; }
   .wordchain{ max-height:170px; } .climb{ max-height:200px; }
   .funzone{ min-height:160px; }
-  .app.center, dialog{ width:100%; }
+  .app.center, .app.over, dialog{ width:100%; }
+  .over-grid{ flex-direction:column; }
+  .over #leaderboard-list{ max-height:260px; }
 }

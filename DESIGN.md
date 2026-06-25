@@ -54,8 +54,10 @@ Each of these should become a unit test against the rules in `game.js`:
 - Runs from a double-click (all data bundled).
 - Free-tier hosting (GitHub Pages → Supabase free tier).
 - No PII stored beyond a chosen display name (cap 16 chars).
-- The play layout collapses to a single column at small widths (phones / small
-  Chromebooks) — no horizontal scroll. See ADR-004.
+- **Primary target: school Chromebooks** (laptop form factor) — the 3-column
+  layout is designed for that. The single-column collapse also covers phones,
+  but phones are a **secondary**, student's-own-device case (no phones at
+  school), so mobile polish is lower priority. No horizontal scroll. See ADR-004.
 
 ---
 

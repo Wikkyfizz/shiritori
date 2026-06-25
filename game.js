@@ -328,10 +328,11 @@ function endGame() {
   el("end-reason").innerHTML = `<span class="er-en">${r[0]}</span><span class="er-jp">${r[1]}</span>`;
 
   renderMistakes();
+  renderPerf();
   el("name-input").value = "";
   el("save-form").querySelector("button").disabled = false;
   showScreen("over");
-  refreshLeaderboard();
+  renderBoard({ provisional: state.score });
 }
 
 function renderMistakes() {
@@ -351,16 +352,50 @@ function renderMistakes() {
     `<ul class="review-list">${items}</ul>`;
 }
 
-async function refreshLeaderboard() {
-  const scores = await getTopScores();
+// Longest / shortest of the words played (pure, so it's unit-testable).
+function bestWords(words) {
+  if (!words.length) return null;
+  let longest = words[0], shortest = words[0];
+  for (const w of words) {
+    if (w.length > longest.length) longest = w;
+    if (w.length < shortest.length) shortest = w;
+  }
+  return { longest, shortest };
+}
+
+function renderPerf() {
+  const box = el("perf-summary");
+  if (!box) return;
+  const best = bestWords(state.chain.slice(1)); // exclude the given seed word
+  box.innerHTML = best
+    ? `<div class="perf-item"><span class="perf-label">Longest</span><span class="perf-word">${escapeHtml(best.longest)}</span></div>` +
+      `<div class="perf-item"><span class="perf-label">Shortest</span><span class="perf-word">${escapeHtml(best.shortest)}</span></div>`
+    : "";
+}
+
+// Render the leaderboard. `provisional` inserts a blinking "Your score" row at
+// its rank (pre-save); `mine` highlights the just-saved {name, score} row.
+async function renderBoard({ provisional = null, mine = null } = {}) {
   const list = el("leaderboard-list");
-  if (!scores.length) {
+  if (!list) return;
+  const scores = await getTopScores();
+  if (!scores.length && provisional == null) {
     list.innerHTML = '<li class="empty">No scores yet.</li>';
     return;
   }
-  list.innerHTML = scores
-    .map(s => `<li><span class="lb-name">${escapeHtml(s.name)}</span><span class="lb-score">${s.score}</span></li>`)
-    .join("");
+  const youRow = `<li class="lb-you blink"><span class="lb-name">Your score / <span class="jp-inline">なまえ</span></span><span class="lb-score">${provisional}</span></li>`;
+  const rows = [];
+  let placed = false, highlighted = false;
+  for (const s of scores) {
+    if (provisional != null && !placed && provisional > s.score) { rows.push(youRow); placed = true; }
+    const isMine = mine && !highlighted && s.name === mine.name && s.score === mine.score;
+    if (isMine) highlighted = true;
+    rows.push(`<li class="${isMine ? "lb-you" : ""}"><span class="lb-name">${escapeHtml(s.name)}</span><span class="lb-score">${s.score}</span></li>`);
+  }
+  if (provisional != null && !placed) rows.push(youRow);
+  list.innerHTML = rows.slice(0, 20).join("");
+  const mark = list.querySelector(".lb-you");
+  if (mark) mark.scrollIntoView({ block: "nearest" });
 }
 
 function escapeHtml(str) {
@@ -383,9 +418,10 @@ el("word-input").addEventListener("input", () => el("word-input").classList.remo
 
 el("save-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const name = el("name-input").value.trim() || "anon";
-  await submitScore(name, Number(el("final-score").textContent));
-  await refreshLeaderboard();
+  const name = (el("name-input").value.trim() || "anon").slice(0, 16);
+  const score = Number(el("final-score").textContent);
+  await submitScore(name, score);
+  await renderBoard({ mine: { name, score } });
   e.target.querySelector("button").disabled = true;
 });
 
@@ -394,4 +430,4 @@ el("help-btn").addEventListener("click", () => el("instructions").showModal());
 el("close-instructions").addEventListener("click", () => el("instructions").close());
 
 // Show any existing leaderboard on load.
-refreshLeaderboard();
+renderBoard();

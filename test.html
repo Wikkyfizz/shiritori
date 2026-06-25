@@ -214,6 +214,14 @@
       ok(!input.classList.contains("shake"), "a following valid word clears .shake (no lingering red)");
     });
 
+    // ---- Performance summary helper ----------------------------------------
+    test("Perf summary picks the longest and shortest played words", () => {
+      const b = bestWords(["cat", "elephant", "dog", "ox"]);
+      eq(b.longest, "elephant", "longest word found");
+      eq(b.shortest, "ox", "shortest word found");
+      ok(bestWords([]) === null, "empty list yields no summary");
+    });
+
     // ---- render ------------------------------------------------------------
     let passed = 0, failed = 0;
     const out = document.getElementById("results");

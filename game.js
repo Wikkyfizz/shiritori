@@ -235,8 +235,10 @@ function submitWord(raw) {
     state.required = word[word.length - 1];
     render();
     setMessage("Nice! +1", "いいね！+1", "good");
-    el("word-input").value = "";
-    el("word-input").focus();
+    const input = el("word-input");
+    input.classList.remove("shake");   // clear any leftover error highlight
+    input.value = "";
+    input.focus();
   }
 }
 
@@ -306,6 +308,9 @@ el("entry-form").addEventListener("submit", e => {
   e.preventDefault();
   submitWord(el("word-input").value);
 });
+
+// Clear the red error highlight as soon as the student edits the word.
+el("word-input").addEventListener("input", () => el("word-input").classList.remove("shake"));
 
 el("save-form").addEventListener("submit", async e => {
   e.preventDefault();

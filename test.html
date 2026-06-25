@@ -202,6 +202,18 @@
       ok(allInPool, "randomSeed() always returns a word from the pool");
     });
 
+    // ---- Bug #7: error highlight clears on a valid word --------------------
+    test("BUG #7 — the red .shake highlight clears on a correct word", () => {
+      const input = el("word-input");
+      input.classList.remove("shake");
+      setupRound({ required: "a" });
+      submitWord("go");                       // invalid (too short) → error highlight
+      ok(input.classList.contains("shake"), "an invalid word adds the red .shake class");
+      setupRound({ required: "t" });
+      submitWord("tree");                     // valid
+      ok(!input.classList.contains("shake"), "a following valid word clears .shake (no lingering red)");
+    });
+
     // ---- render ------------------------------------------------------------
     let passed = 0, failed = 0;
     const out = document.getElementById("results");

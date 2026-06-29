@@ -9,12 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@500;700;900&family=Kosugi+Maru&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="pixel">
-
-  <div class="toggle" role="group" aria-label="Theme">
-    <button data-theme="pixel" class="active" type="button">🚀 Pixel</button>
-    <button data-theme="ghibli" type="button">🌳 Ghibli</button>
-  </div>
+<body>
 
   <div class="wrap">
 
@@ -48,13 +43,12 @@
           </div>
 
           <div class="chain">
-            <div class="last-word">
-              <span class="label">Last word</span>
-              <span id="current-word">—</span>
-            </div>
             <div class="need-letter">
-              <span class="label">Starts</span>
+              <span class="label">Starts with</span>
               <span id="required-letter">?</span>
+            </div>
+            <div class="flavor">
+              <p id="message" class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
             </div>
           </div>
 
@@ -65,45 +59,24 @@
               <button type="submit" class="primary">Go</button>
             </form>
           </div>
-          <p id="message" class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
         </main>
 
-        <!-- ambient fun zone (one shown per theme) -->
-        <div class="funzone fz-pixel" aria-hidden="true">
-          <span class="fz-label">★ deep space</span>
-          <span class="stars"></span>
-          <div class="planet"></div>
-          <div class="robot-wrap">
-            <div class="robot-head">
-              <div class="robot-eyes"><span class="robot-eye"></span><span class="robot-eye"></span></div>
-              <div class="robot-mouth"></div>
-            </div>
-            <div class="robot-body">
-              <span class="robot-light"></span>
-              <div class="robot-arm-l"></div>
-              <div class="robot-arm-r"></div>
-            </div>
-            <div class="robot-legs"><span class="robot-leg"></span><span class="robot-leg"></span></div>
-          </div>
-        </div>
-        <div class="funzone fz-ghibli" aria-hidden="true">
-          <span class="fz-label">🌿 enchanted grove</span>
-          <span class="ffly"></span>
-          <div class="treesback"></div><div class="treesfront"></div><div class="grass"></div>
-          <div class="spirit"><span class="spirit-mouth"></span></div>
+        <!-- co-pilot: a big ASCII face that reacts to your moves -->
+        <div class="funzone" aria-hidden="true">
+          <span class="fz-label">★ co-pilot</span>
+          <div id="face" class="face">:|</div>
         </div>
       </div>
 
       <aside class="rail rail-right">
-        <div class="rail-head">Top scores<span class="jp-inline">スコア</span></div>
-        <ol id="podium" class="podium"></ol>
-        <div id="climb-label" class="climb-label">The climb ↑</div>
-        <ol id="climb" class="climb"></ol>
+        <div class="rail-head">Leaderboard<span class="jp-inline">ランキング</span></div>
+        <ol id="scoreboard" class="scoreboard"></ol>
       </aside>
     </div>
 
     <!-- ============ GAME OVER ============ -->
     <section id="over-screen" class="screen app center over hidden">
+      <div id="confetti" class="confetti-layer" aria-hidden="true"></div>
       <h2>Game Over</h2>
       <p id="end-reason" class="end-reason"></p>
       <p class="final">Score: <strong id="final-score">0</strong> <span class="jp">スコア</span></p>
@@ -125,7 +98,7 @@
         </div>
       </div>
 
-      <button id="again-btn" class="link">Play again / <span class="jp-inline">もういちど</span></button>
+      <button id="again-btn" class="primary again">Play again / <span class="jp-inline">もういちど</span></button>
     </section>
 
   </div>
@@ -134,11 +107,11 @@
     <div class="dialog-body">
       <h2>How to Play</h2>
       <ol class="howto en">
-        <li>A word appears. Type a word that <strong>begins with its last letter</strong>.</li>
-        <li>Words must be <strong>3 letters or longer</strong>.</li>
-        <li>Don't reuse a word.</li>
-        <li>3 lives — each mistake costs one.</li>
-        <li>3-minute timer. 1 point per word.</li>
+        <li>Type a word that starts with the <strong>letter shown</strong>.</li>
+        <li>The next word starts with the <strong>last letter</strong> of your word.</li>
+        <li>Words need <strong>3+ letters</strong>. No repeats.</li>
+        <li>You have <strong>3 lives</strong> and <strong>3 minutes</strong>.</li>
+        <li>1 word = 1 point.</li>
       </ol>
       <h2 class="jp"><ruby>遊<rt>あそ</rt></ruby>び<ruby>方<rt>かた</rt></ruby></h2>
       <ol class="howto jp">
@@ -157,6 +130,5 @@
   <script src="blocklist.js"></script>
   <script src="leaderboard.js"></script>
   <script src="game.js"></script>
-  <script src="theme.js"></script>
 </body>
 </html>

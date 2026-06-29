@@ -43,10 +43,11 @@ Each of these should become a unit test against the rules in `game.js`:
    and (with `BLOCK_ENABLED = true`) not accepted.
 9. **Typo help** — on an invalid word, suggest the closest *common* word
    (ranked via `freq.js`).
-10. **Starting word** — the opening word is approachable (drawn from the
-    frequency list) and never a blocked word.
-11. **Theme persistence** — the selected skin (Pixel / Ghibli) is remembered
-    across sessions (localStorage). See ADR-003.
+10. **Starting letter** — the round opens on a single approachable letter (the
+    first letter of a common pooled word, so easy words exist); no seed word is
+    shown and the chain starts empty.
+11. ~~**Theme persistence**~~ — **retired.** The Pixel/Ghibli toggle was dropped
+    for a single arcade theme; see ADR-005 (supersedes ADR-003).
 
 ## Non-functional requirements
 
@@ -103,6 +104,28 @@ Format: Context / Options / Decision / Consequences.
   block + a few scoped overrides. Preserves the double-click / no-build
   property. Slightly larger single stylesheet. Spike:
   `theme-previews/11-themed-toggle.html`.
+
+### ADR-005 — Single arcade theme (supersedes ADR-003)
+
+- **Context:** ADR-003 shipped two user-switchable skins (Pixel / Ghibli) via a
+  body-class toggle. In playtest the dual theme split focus and doubled the
+  styling/QA surface for no classroom benefit — the arcade look is the one that
+  lands. With a Jul 3 deploy, focus beats breadth.
+- **Options:** (a) keep both themes; (b) keep Ghibli, drop Pixel; (c) drop the
+  toggle and ship Pixel (arcade) only.
+- **Decision:** (c). Removed the toggle, the Ghibli token block + scoped rules,
+  and the two-fun-zone setup. `theme.js` is no longer loaded by the game (kept
+  only for `preview.html`). Stylesheet is now single-theme (no `body.pixel`
+  prefix). Requirement #11 (theme persistence) is retired.
+- **Consequences:** Smaller CSS, one look to QA. Ghibli is recoverable from git
+  history on the `redesign-dual-theme` branch if ever wanted. The CSS-variable
+  token structure stays, so re-introducing a theme later is still cheap.
+- **Bundled changes this branch:** fun-zone is now a single large ASCII "co-pilot"
+  face that reacts good/bad (replaces the robot/spirit, and the removed "+1"
+  text — the face is the confirmation); the scoreboard is one ranked list with
+  medals on 1–3 and the live "You" row merged in at its real rank (replaces the
+  separate podium + climb); the round starts on a letter with an empty chain
+  (req #10).
 
 ### ADR-004 — Wide 3-column play layout, collapsing to one column
 

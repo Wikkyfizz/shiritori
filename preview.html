@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shiritori — Design Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@500;700;900&family=Kosugi+Maru&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { display: block; }
+    .pv-divider {
+      text-align: center;
+      margin: 52px 24px 20px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      font-size: .6rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      opacity: .45;
+    }
+    body.ghibli .pv-divider { border-top-color: rgba(120,90,40,.28); color: var(--rail-text); }
+    body.pixel .pv-divider { font-family: var(--fd); color: var(--muted); }
+    .pv-first { margin-top: 16px; padding-top: 0; border-top: none; }
+
+    /* character states showcase */
+    .char-states { display: flex; gap: 16px; justify-content: center; margin: 16px 0 0; flex-wrap: wrap; }
+    .char-state { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .char-label { font-size: .55rem; letter-spacing: .1em; text-transform: uppercase; opacity: .5; }
+    body.pixel .char-label { font-family: var(--fd); }
+    .char-box { width: 140px; height: 180px; position: relative; border: var(--bw) solid var(--rail-line); border-radius: var(--radius); overflow: hidden; }
+
+    /* ghibli char states: need the grove background */
+    .char-box.ghibli-bg { background: linear-gradient(180deg,#1a3a30 0%,#21503a 55%,#1a3a26 100%); }
+    .char-box.ghibli-bg .treesback { bottom: 20px; height: 60px; }
+    .char-box.ghibli-bg .treesfront { bottom: 18px; height: 42px; }
+    .char-box.ghibli-bg .grass { height: 18px; }
+    .char-box.ghibli-bg .spirit { left: 50%; transform: translateX(-50%) rotate(-6deg); bottom: 18px; }
+    /* override idle animation in char showcase so we see the state clearly */
+    .char-box .spirit { animation: none !important; }
+    .char-box .robot-wrap { animation: none !important; }
+  </style>
+</head>
+<body class="pixel">
+
+<div class="toggle" role="group" aria-label="Theme">
+  <button data-theme="pixel" class="active" type="button">🚀 Pixel</button>
+  <button data-theme="ghibli" type="button">🌳 Ghibli</button>
+</div>
+
+<div class="wrap">
+
+  <!-- ① START -->
+  <p class="pv-divider pv-first">① Start screen</p>
+
+  <section class="screen app center">
+    <h1>Shiritori</h1>
+    <p class="subtitle">
+      English word chain — each word starts with the last letter of the one before.
+      <span class="jp">えいごの しりとり！<ruby>前<rt>まえ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>の<ruby>最後<rt>さいご</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>で つなげよう。</span>
+    </p>
+    <button id="start-btn" class="primary big" type="button">Start / <span class="jp-inline">スタート</span></button>
+    <button class="link" type="button">How to play / <span class="jp-inline">あそびかた</span></button>
+  </section>
+
+  <!-- ② CHARACTER STATES -->
+  <p class="pv-divider">② Character reactions (Pixel: robot · Ghibli: spirit)</p>
+
+  <div class="char-states">
+
+    <!-- PIXEL: idle -->
+    <div class="char-state">
+      <div class="char-box fz-pixel">
+        <span class="stars"></span>
+        <div class="planet"></div>
+        <div class="robot-wrap">
+          <div class="robot-head">
+            <div class="robot-eyes"><span class="robot-eye"></span><span class="robot-eye"></span></div>
+            <div class="robot-mouth"></div>
+          </div>
+          <div class="robot-body">
+            <span class="robot-light"></span>
+            <div class="robot-arm-l"></div><div class="robot-arm-r"></div>
+          </div>
+          <div class="robot-legs"><span class="robot-leg"></span><span class="robot-leg"></span></div>
+        </div>
+      </div>
+      <span class="char-label">idle</span>
+    </div>
+
+    <!-- PIXEL: correct -->
+    <div class="char-state">
+      <div class="char-box fz-pixel react-good">
+        <span class="stars"></span>
+        <div class="planet"></div>
+        <div class="robot-wrap">
+          <div class="robot-head">
+            <div class="robot-eyes"><span class="robot-eye"></span><span class="robot-eye"></span></div>
+            <div class="robot-mouth"></div>
+          </div>
+          <div class="robot-body">
+            <span class="robot-light"></span>
+            <div class="robot-arm-l"></div><div class="robot-arm-r"></div>
+          </div>
+          <div class="robot-legs"><span class="robot-leg"></span><span class="robot-leg"></span></div>
+        </div>
+      </div>
+      <span class="char-label">correct ✓</span>
+    </div>
+
+    <!-- PIXEL: wrong -->
+    <div class="char-state">
+      <div class="char-box fz-pixel react-bad">
+        <span class="stars"></span>
+        <div class="planet"></div>
+        <div class="robot-wrap">
+          <div class="robot-head">
+            <div class="robot-eyes"><span class="robot-eye"></span><span class="robot-eye"></span></div>
+            <div class="robot-mouth"></div>
+          </div>
+          <div class="robot-body">
+            <span class="robot-light"></span>
+            <div class="robot-arm-l"></div><div class="robot-arm-r"></div>
+          </div>
+          <div class="robot-legs"><span class="robot-leg"></span><span class="robot-leg"></span></div>
+        </div>
+      </div>
+      <span class="char-label">wrong ✗</span>
+    </div>
+
+    <!-- GHIBLI: idle -->
+    <div class="char-state">
+      <div class="char-box ghibli-bg fz-ghibli">
+        <span class="ffly"></span>
+        <div class="treesback"></div><div class="treesfront"></div><div class="grass"></div>
+        <div class="spirit"><span class="spirit-mouth"></span></div>
+      </div>
+      <span class="char-label">idle</span>
+    </div>
+
+    <!-- GHIBLI: correct -->
+    <div class="char-state">
+      <div class="char-box ghibli-bg fz-ghibli react-good">
+        <span class="ffly"></span>
+        <div class="treesback"></div><div class="treesfront"></div><div class="grass"></div>
+        <div class="spirit"><span class="spirit-mouth"></span></div>
+      </div>
+      <span class="char-label">correct ✓</span>
+    </div>
+
+    <!-- GHIBLI: wrong -->
+    <div class="char-state">
+      <div class="char-box ghibli-bg fz-ghibli react-bad">
+        <span class="ffly"></span>
+        <div class="treesback"></div><div class="treesfront"></div><div class="grass"></div>
+        <div class="spirit"><span class="spirit-mouth"></span></div>
+      </div>
+      <span class="char-label">wrong ✗</span>
+    </div>
+
+  </div><!-- .char-states -->
+
+  <!-- ③ IN PLAY -->
+  <p class="pv-divider">③ In play — timer 1:47 · score 8 · climbing toward Sora</p>
+
+  <div class="screen play-wrap">
+    <aside class="rail rail-left">
+      <div class="rail-head">Word chain<span class="jp-inline">れんさ</span></div>
+      <ol class="wordchain">
+        <li class="now">tap</li>
+        <li>trumpet</li>
+        <li>rabbit</li>
+        <li>tiger</li>
+        <li>elephant</li>
+      </ol>
+    </aside>
+
+    <div class="center-col">
+      <main class="app">
+        <button class="help" type="button" aria-label="How to play">?</button>
+        <div class="hud">
+          <div class="hud-item"><span class="label">Time</span><span id="timer">1:47</span></div>
+          <div class="hud-item"><span class="label">Score</span><span id="score">8</span></div>
+          <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️🖤</span></div>
+        </div>
+        <div class="chain">
+          <div class="last-word">
+            <span class="label">Last word</span>
+            <span id="current-word">tap</span>
+          </div>
+          <div class="need-letter">
+            <span class="label">Starts</span>
+            <span id="required-letter">P</span>
+          </div>
+        </div>
+        <div id="entry-wrap" class="entry">
+          <form autocomplete="off">
+            <input type="text" value="penguin" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            <button type="submit" class="primary">Go</button>
+          </form>
+        </div>
+        <p class="message"><span class="msg-en">&nbsp;</span><span class="msg-jp"></span></p>
+      </main>
+
+      <div class="funzone fz-pixel" aria-hidden="true">
+        <span class="fz-label">★ deep space</span>
+        <span class="stars"></span>
+        <div class="planet"></div>
+        <div class="robot-wrap">
+          <div class="robot-head">
+            <div class="robot-eyes"><span class="robot-eye"></span><span class="robot-eye"></span></div>
+            <div class="robot-mouth"></div>
+          </div>
+          <div class="robot-body">
+            <span class="robot-light"></span>
+            <div class="robot-arm-l"></div><div class="robot-arm-r"></div>
+          </div>
+          <div class="robot-legs"><span class="robot-leg"></span><span class="robot-leg"></span></div>
+        </div>
+      </div>
+      <div class="funzone fz-ghibli" aria-hidden="true">
+        <span class="fz-label">🌿 enchanted grove</span>
+        <span class="ffly"></span>
+        <div class="treesback"></div><div class="treesfront"></div><div class="grass"></div>
+        <div class="spirit"><span class="spirit-mouth"></span></div>
+      </div>
+    </div>
+
+    <aside class="rail rail-right">
+      <div class="rail-head">Top scores<span class="jp-inline">スコア</span></div>
+      <ol class="podium">
+        <li class="pod p1"><span class="medal">🥇</span><span class="pod-name">Yuki</span><span class="pod-pts">14</span></li>
+        <li class="pod p2"><span class="medal">🥈</span><span class="pod-name">Haru</span><span class="pod-pts">11</span></li>
+        <li class="pod p3"><span class="medal">🥉</span><span class="pod-name">Sora</span><span class="pod-pts">9</span></li>
+      </ol>
+      <div class="climb-label">The climb ↑</div>
+      <ol class="climb">
+        <li class="cl"><span class="r">3</span><span class="n">Sora</span><span class="hint">NEXT</span><span class="p">9</span></li>
+        <li class="cl you"><span class="r">4</span><span class="n">You</span><span class="p">8</span></li>
+        <li class="cl passed"><span class="r">5</span><span class="n">Ren <span class="ck">✓</span></span><span class="p">7</span></li>
+        <li class="cl passed"><span class="r">6</span><span class="n">Mio <span class="ck">✓</span></span><span class="p">5</span></li>
+      </ol>
+    </aside>
+  </div>
+
+  <!-- ④ GAME OVER -->
+  <p class="pv-divider">④ Game over — score 12, new rank #2</p>
+
+  <section class="screen app center over">
+    <h2>Game Over</h2>
+    <p class="end-reason">
+      <span class="er-en">⏰ Time's up!</span>
+      <span class="er-jp">じかんぎれ！</span>
+    </p>
+    <p class="final">Score: <strong id="final-score">12</strong> <span class="jp">スコア</span></p>
+    <div class="over-grid">
+      <div class="over-left">
+        <div class="perf">
+          <div class="perf-item"><span class="perf-label">Longest word</span><span class="perf-word">elephant</span></div>
+          <div class="perf-item"><span class="perf-label">Fastest answer</span><span class="perf-word">cat · 0.8s</span></div>
+        </div>
+        <div id="mistakes-review">
+          <h3>Review these / <span class="jp-inline">ふくしゅう</span></h3>
+          <ul class="review-list">
+            <li><span class="bad-word">elefant</span> → <span class="good-word">elephant</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="over-right">
+        <form id="save-form">
+          <input id="name-input" type="text" maxlength="16" value="Yuta" placeholder="your name / なまえ" />
+          <button type="submit" class="primary">Save / <span class="jp-inline">ほぞん</span></button>
+        </form>
+        <section class="leaderboard">
+          <h2>Top 20 / <span class="jp-inline">ランキング</span></h2>
+          <ol id="leaderboard-list">
+            <li><span class="lb-name">Yuki</span><span class="lb-score">14</span></li>
+            <li class="lb-you blink"><span class="lb-name">Yuta</span><span class="lb-score">12</span></li>
+            <li><span class="lb-name">Haru</span><span class="lb-score">11</span></li>
+            <li><span class="lb-name">Sora</span><span class="lb-score">9</span></li>
+            <li><span class="lb-name">Ren</span><span class="lb-score">7</span></li>
+            <li><span class="lb-name">Mio</span><span class="lb-score">5</span></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+    <button class="link" type="button">Play again / <span class="jp-inline">もういちど</span></button>
+  </section>
+
+</div>
+
+<script src="theme.js"></script>
+</body>
+</html>

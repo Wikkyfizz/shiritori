@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shiritori — Pixel Arcade v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Kosugi+Maru&display=swap" rel="stylesheet" />
+<style>
+/* ===== PIXEL ARCADE v3. lit play area (focus) on dark recessed rails;
+   scattered twinkling starfield; word list top-insert; top-3 podium;
+   pixel night-scene fun zone. ===== */
+:root{
+  --bg:#080c22; --rail:#10173a; --play:#27326a; --play-2:#313e80; --line:#46599e;
+  --cyan:#4cebf4; --mag:#ff79dd; --yel:#ffe46b; --green:#6cf08a; --red:#ff7488;
+  --text:#eef2ff; --muted:#9fb0e6; --dim:#6c7bbd;
+  --fd:"Press Start 2P",monospace; --fb:"VT323",monospace; --fj:"Kosugi Maru",sans-serif;
+  --colH:548px;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--fb);color:var(--text);background:var(--bg);}
+/* scattered twinkling starfield (random, not lines) */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;width:2px;height:2px;
+  background:transparent;animation:tw 4s ease-in-out infinite;
+  box-shadow:
+    40px 80px #cfe0ff,130px 200px #bcd2ff,260px 60px #fff,360px 300px #cfe0ff,90px 460px #aef,
+    520px 140px #cfe0ff,640px 360px #fff,720px 90px #ffd0f4,840px 260px #cfe0ff,960px 420px #fff,
+    1080px 120px #cfe0ff,200px 620px #fff,420px 700px #cfe0ff,80px 760px #cfe0ff,600px 640px #fff,
+    900px 700px #ffe9a8,1040px 560px #cfe0ff,1140px 320px #fff,300px 520px #aef,500px 460px #cfe0ff,
+    700px 540px #fff,1000px 200px #ffd0f4,150px 340px #cfe0ff,470px 200px #fff,820px 480px #cfe0ff;}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;width:3px;height:3px;
+  background:transparent;animation:tw 6s ease-in-out infinite .8s;opacity:.85;
+  box-shadow:220px 150px var(--cyan),560px 420px var(--mag),910px 130px var(--yel),
+    120px 560px var(--cyan),1080px 470px var(--mag),700px 250px var(--cyan),380px 380px var(--yel);}
+@keyframes tw{0%,100%{opacity:.85;}50%{opacity:.35;}}
+.wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:10px 16px 60px;}
+.state-label{font-family:var(--fd);text-align:center;margin:30px 0 10px;font-size:.5rem;color:var(--mag);text-transform:uppercase;}
+.jp,.jp-inline,.msg-jp,.er-jp{font-family:var(--fj);}
+.jp{display:block;margin-top:6px;} .jp-inline{font-size:.8em;}
+.subtitle,.chase-name,.lb-name,.good-word,.bad-word,input,.final,.wordchain li,.pod-name{font-size:1.3rem;}
+
+/* layout — equal-height columns */
+.play-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-start;}
+.center-col{display:flex;flex-direction:column;gap:16px;width:466px;height:var(--colH);}
+.rail{flex:0 0 206px;height:var(--colH);background:var(--rail);border:3px solid var(--line);box-shadow:5px 5px 0 #000;
+  padding:13px 11px;display:flex;flex-direction:column;}
+.rail-head{font-family:var(--fd);font-size:.5rem;color:var(--yel);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;text-align:center;line-height:1.6;flex:0 0 auto;}
+
+.app{flex:0 0 auto;text-align:center;position:relative;padding:18px 18px 22px;background:var(--play);
+  border:3px solid var(--cyan);box-shadow:5px 5px 0 #000,inset 0 0 0 1px rgba(76,235,244,.25);}
+.app.center{width:466px;margin:0 auto;height:auto;}
+
+button{font:inherit;cursor:pointer;}
+.primary{font-family:var(--fd);font-size:.66rem;color:#03221f;background:var(--cyan);border:0;padding:13px 20px;box-shadow:4px 4px 0 #0a8f99;}
+.primary:active{transform:translate(4px,4px);box-shadow:0 0 0;}
+.big{font-size:.8rem;padding:16px 34px;}
+.link{display:block;margin:14px auto 0;background:none;border:0;font-family:var(--fd);font-size:.56rem;color:var(--mag);}
+.help{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;background:var(--play-2);color:var(--cyan);font-family:var(--fd);font-size:.66rem;box-shadow:3px 3px 0 #000;z-index:2;}
+h1{font-family:var(--fd);font-size:1.5rem;line-height:1.5;margin:10px 0;color:var(--cyan);text-shadow:3px 3px 0 var(--mag),5px 5px 0 #000;}
+.subtitle{color:#dfe6ff;margin:16px 0 22px;line-height:1.3;}
+h2{font-family:var(--fd);font-size:1.1rem;color:var(--yel);margin:6px 0 10px;text-shadow:2px 2px 0 #000;}
+
+.hud{display:flex;justify-content:space-between;gap:8px;background:var(--play-2);border:3px solid var(--line);padding:11px 6px;margin:2px 0 14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3);}
+.hud-item{flex:1;display:flex;flex-direction:column;gap:4px;}
+.label{font-family:var(--fd);font-size:.4rem;color:var(--muted);text-transform:uppercase;}
+#timer,#score{font-family:var(--fd);font-size:1rem;} #score{color:var(--cyan);} #lives{font-size:1.05rem;}
+
+.chain{display:flex;gap:10px;margin-bottom:14px;}
+.last-word{flex:1;background:var(--play-2);border:3px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px;justify-content:center;}
+.last-word .label,.need-letter .label{font-family:var(--fd);font-size:.4rem;color:var(--muted);}
+#current-word{font-family:var(--fd);font-size:.9rem;word-break:break-all;}
+.need-letter{flex:0 0 92px;background:#0e1638;border:3px solid var(--cyan);padding:9px;display:flex;flex-direction:column;gap:4px;justify-content:center;}
+#required-letter{font-family:var(--fd);font-size:1.6rem;color:var(--cyan);text-shadow:2px 2px 0 #000;line-height:1.2;}
+form{display:flex;gap:8px;}
+input{flex:1;font-family:var(--fb);padding:9px 12px;border:3px solid var(--line);background:#0c1334;color:var(--text);}
+input:focus{outline:none;border-color:var(--cyan);}
+.message{min-height:1.6em;margin:12px 0 0;font-family:var(--fd);font-size:.75rem;}
+.msg-en{display:block;} .message.good .msg-en{color:var(--green);} .message.bad .msg-en{color:var(--red);}
+.msg-jp{display:block;font-size:1rem;color:var(--muted);font-family:var(--fj);margin-top:6px;}
+
+/* FUN ZONE — pixel night scene */
+.funzone{flex:1;min-height:0;position:relative;overflow:hidden;border:3px solid var(--line);box-shadow:5px 5px 0 #000;
+  background:linear-gradient(180deg,#0a1030 0%,#141d4d 70%,#1b2a3f 100%);}
+.fz-label{position:absolute;top:7px;left:9px;font-family:var(--fd);font-size:.42rem;color:var(--dim);z-index:3;}
+.moon{position:absolute;top:16px;right:24px;width:26px;height:26px;background:#ffe9a8;box-shadow:0 0 14px #ffe9a8aa;z-index:1;}
+.hills{position:absolute;left:0;right:0;bottom:26px;height:46px;z-index:1;
+  background:#243a6b;clip-path:polygon(0 60%,18% 30%,38% 58%,60% 26%,80% 56%,100% 34%,100% 100%,0 100%);}
+.ground{position:absolute;left:0;right:0;bottom:0;height:26px;background:#0c1a16;border-top:3px solid #1f8f4f;z-index:2;
+  background-image:repeating-linear-gradient(90deg,transparent 0 14px,rgba(31,143,79,.4) 14px 16px);}
+.hero{position:absolute;bottom:26px;left:46px;width:30px;height:26px;background:var(--green);z-index:3;
+  box-shadow:0 -8px 0 -2px var(--green),inset 0 0 0 2px #2bbf6a;animation:hop 2.4s ease-in-out infinite;}
+.hero::before,.hero::after{content:"";position:absolute;top:7px;width:5px;height:6px;background:#06231a;}
+.hero::before{left:6px;} .hero::after{right:6px;}
+@keyframes hop{0%,72%,100%{transform:translateY(0);}82%{transform:translateY(-12px);}90%{transform:translateY(0);}}
+.flag{position:absolute;bottom:26px;right:40px;z-index:3;font-size:20px;}
+.flag b{position:absolute;top:-16px;left:-6px;font-family:var(--fd);font-size:.4rem;color:var(--yel);white-space:nowrap;}
+.coin{position:absolute;z-index:3;font-size:14px;animation:bobcoin 1.8s ease-in-out infinite;}
+.coin.c1{bottom:74px;left:150px;} .coin.c2{bottom:96px;left:250px;animation-delay:.5s;} .coin.c3{bottom:70px;left:330px;animation-delay:1s;}
+@keyframes bobcoin{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* WORD LIST — newest on top, scrolls/clips, fade at bottom */
+.rail-left .wordchain{list-style:none;margin:0;padding:0 2px;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;
+  -webkit-mask-image:linear-gradient(#000 76%,transparent);mask-image:linear-gradient(#000 76%,transparent);}
+.wordchain li{font-family:var(--fb);text-align:center;padding:6px 4px;border:2px solid var(--line);background:var(--bg);color:var(--muted);position:relative;flex:0 0 auto;}
+.wordchain li+li::before{content:"▲";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:.6rem;color:var(--cyan);}
+.wordchain li.now{color:#03221f;background:var(--cyan);border-color:var(--cyan);font-weight:700;}
+
+/* TOP-3 PODIUM */
+.podium{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;}
+.pod{display:flex;align-items:center;gap:9px;padding:11px 11px;border:3px solid var(--line);background:var(--bg);}
+.pod .medal{font-size:1.1rem;} .pod-name{flex:1;font-family:var(--fb);} .pod-pts{font-family:var(--fd);font-size:.7rem;}
+.pod.p1{border-color:var(--yel);background:linear-gradient(180deg,rgba(255,228,107,.22),rgba(255,228,107,.06));box-shadow:0 0 16px rgba(255,228,107,.4),3px 3px 0 #000;padding:14px 11px;}
+.pod.p1 .pod-name,.pod.p1 .pod-pts{color:var(--yel);}
+.pod.p2{border-color:#cdd6e6;background:rgba(205,214,230,.1);} .pod.p2 .pod-name,.pod.p2 .pod-pts{color:#dbe2f0;}
+.pod.p3{border-color:#e0a36a;background:rgba(224,163,106,.1);} .pod.p3 .pod-name,.pod.p3 .pod-pts{color:#f0bd8c;}
+.you-line{flex:0 0 auto;margin-top:12px;padding-top:11px;border-top:2px solid var(--line);text-align:center;
+  font-family:var(--fd);font-size:.5rem;color:var(--muted);line-height:1.6;}
+.you-line b{color:var(--cyan);}
+
+/* game over (center) */
+.end-reason{margin:6px 0 14px;}
+.er-en{display:block;font-family:var(--fd);font-size:.85rem;color:var(--red);}
+.er-jp{display:block;font-size:1.05rem;color:var(--muted);font-family:var(--fj);margin-top:8px;}
+.final{font-weight:400;} #final-score{font-family:var(--fd);font-size:1rem;color:var(--cyan);}
+.final .jp{display:inline;font-size:1rem;color:var(--muted);}
+#mistakes-review{margin:18px 0;text-align:left;}
+#mistakes-review h3{text-align:center;font-family:var(--fd);font-size:.52rem;color:var(--muted);margin-bottom:12px;}
+.review-list{list-style:none;padding:0;margin:0;}
+.review-list li{background:var(--play-2);border:3px solid var(--line);padding:9px 12px;margin-bottom:8px;}
+.bad-word{color:var(--red);text-decoration:line-through;} .good-word{color:var(--green);}
+.leaderboard{margin-top:26px;text-align:left;}
+.leaderboard h2{text-align:center;font-size:.85rem;margin-bottom:14px;}
+#leaderboard-list{list-style:none;padding:0;margin:0;counter-reset:rank;}
+#leaderboard-list li{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--play-2);border:3px solid var(--line);margin-bottom:8px;counter-increment:rank;}
+#leaderboard-list li::before{content:counter(rank);font-family:var(--fd);font-size:.6rem;color:var(--muted);min-width:24px;}
+#leaderboard-list li:nth-child(1)::before{color:var(--yel);}
+.lb-name{flex:1;} .lb-score{font-family:var(--fd);font-size:.7rem;color:var(--cyan);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="state-label">Start</p>
+  <main class="app center"><section class="screen">
+    <h1>Shiritori</h1>
+    <p class="subtitle">English word chain — each word starts with the last letter of the one before.</p>
+    <button class="primary big">Start / スタート</button>
+    <button class="link">How to play / あそびかた</button>
+  </section></main>
+
+  <p class="state-label">In play — focused play, recessed rails, fun zone below</p>
+  <div class="play-wrap">
+    <aside class="rail rail-left">
+      <div class="rail-head">Word chain<br><span class="jp-inline">れんさ</span></div>
+      <ol class="wordchain">
+        <li class="now">orange</li><li>tomato</li><li>nest</li><li>train</li><li>robot</li><li>tiger</li><li>rabbit</li><li>star</li>
+      </ol>
+    </aside>
+
+    <div class="center-col">
+      <main class="app"><section class="screen">
+        <button class="help" type="button">?</button>
+        <div class="hud">
+          <div class="hud-item"><span class="label">Time</span><span id="timer">2:14</span></div>
+          <div class="hud-item"><span class="label">Score</span><span id="score">8</span></div>
+          <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️🖤</span></div>
+        </div>
+        <div class="chain">
+          <div class="last-word"><span class="label">Last word</span><span id="current-word">orange</span></div>
+          <div class="need-letter"><span class="label">Starts</span><span id="required-letter">E</span></div>
+        </div>
+        <div id="entry-wrap"><form><input type="text" value="elephant" /><button class="primary">Go</button></form></div>
+        <p class="message good"><span class="msg-en">Nice! +1</span><span class="msg-jp">いいね！+1</span></p>
+      </section></main>
+      <div class="funzone">
+        <span class="fz-label">★ word quest</span>
+        <div class="moon"></div>
+        <div class="hills"></div>
+        <span class="coin c1">⭐</span><span class="coin c2">🪙</span><span class="coin c3">⭐</span>
+        <div class="ground"></div>
+        <div class="hero"></div>
+        <span class="flag">🚩<b>10 pts</b></span>
+      </div>
+    </div>
+
+    <aside class="rail rail-right">
+      <div class="rail-head">Top scores<br><span class="jp-inline">Record · Yuki 14</span></div>
+      <ol class="podium">
+        <li class="pod p1"><span class="medal">🥇</span><span class="pod-name">Yuki</span><span class="pod-pts">14</span></li>
+        <li class="pod p2"><span class="medal">🥈</span><span class="pod-name">Haru</span><span class="pod-pts">11</span></li>
+        <li class="pod p3"><span class="medal">🥉</span><span class="pod-name">Sora</span><span class="pod-pts">9</span></li>
+      </ol>
+      <div class="you-line">YOU · 4TH · <b>8</b></div>
+    </aside>
+  </div>
+
+  <p class="state-label">Game over</p>
+  <main class="app center"><section class="screen">
+    <h2>Game Over</h2>
+    <p class="end-reason"><span class="er-en">⏰ Time's up!</span><span class="er-jp">じかんぎれ！</span></p>
+    <p class="final">Score: <strong id="final-score">9</strong> <span class="jp">スコア</span></p>
+    <div id="mistakes-review"><h3>Review these / <span class="jp-inline">ふくしゅう</span></h3>
+      <ul class="review-list">
+        <li><span class="bad-word">elefant</span> → <span class="good-word">elephant</span></li>
+        <li><span class="bad-word">tomatoe</span> → <span class="good-word">tomato</span></li>
+      </ul></div>
+    <section class="leaderboard"><h2>Top 20</h2>
+      <ol id="leaderboard-list">
+        <li><span class="lb-name">Yuki</span><span class="lb-score">14</span></li>
+        <li><span class="lb-name">Haru</span><span class="lb-score">11</span></li>
+        <li><span class="lb-name">You</span><span class="lb-score">9</span></li>
+        <li><span class="lb-name">Sora</span><span class="lb-score">9</span></li>
+        <li><span class="lb-name">Ren</span><span class="lb-score">7</span></li>
+      </ol></section>
+  </section></main>
+</div>
+</body>
+</html>

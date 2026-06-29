@@ -191,15 +191,45 @@
       }
     });
 
-    // ---- Req 10: starting word --------------------------------------------
-    test("R10 — starting word: approachable, valid, never blocked", () => {
-      ok(SEED_POOL.every(w => w.length >= 4 && w.length <= 6), "seeds are 4–6 letters");
-      ok(SEED_POOL.every(w => WORDS.has(w) && !BLOCKED.has(w)), "seeds are real words and not blocked");
-      ok(SEED_POOL.every(w => !"qxyz".includes(w[w.length - 1])), "seeds end on a followable letter");
-      ok(SEED_POOL.every(w => FREQ_RANK.has(w) && FREQ_RANK.get(w) < 3000), "seeds drawn from the 3000 most common words");
+    // ---- Req 10: starting letter ------------------------------------------
+    test("R10 — starting letter: drawn from the common-word pool; chain starts empty", () => {
+      // The opening letter is the first letter of a common pooled word, so the
+      // round always starts on a letter that has approachable, valid words.
+      ok(SEED_POOL.every(w => w.length >= 4 && w.length <= 6), "pool words are 4–6 letters");
+      ok(SEED_POOL.every(w => WORDS.has(w) && !BLOCKED.has(w)), "pool words are real and not blocked");
+      ok(SEED_POOL.every(w => FREQ_RANK.has(w) && FREQ_RANK.get(w) < 3000), "pool drawn from the 3000 most common words");
       let allInPool = true;
       for (let i = 0; i < 100; i++) { if (!SEED_POOL.includes(randomSeed())) allInPool = false; }
       ok(allInPool, "randomSeed() always returns a word from the pool");
+
+      // New start behaviour: no seed word shown, empty chain, single start letter.
+      startGame();
+      ok(state.current === "", "no starting word is shown");
+      ok(state.chain.length === 0, "the word chain starts empty");
+      ok(/^[a-z]$/.test(state.required), "a single starting letter is required");
+      ok(SEED_POOL.some(w => w[0] === state.required), "the start letter comes from the common-word pool");
+      clearInterval(state.timerId);   // stop the real interval started by startGame
+      state.playing = false;
+    });
+
+    // ---- Bug #7: error highlight clears on a valid word --------------------
+    test("BUG #7 — the red .shake highlight clears on a correct word", () => {
+      const input = el("word-input");
+      input.classList.remove("shake");
+      setupRound({ required: "a" });
+      submitWord("go");                       // invalid (too short) → error highlight
+      ok(input.classList.contains("shake"), "an invalid word adds the red .shake class");
+      setupRound({ required: "t" });
+      submitWord("tree");                     // valid
+      ok(!input.classList.contains("shake"), "a following valid word clears .shake (no lingering red)");
+    });
+
+    // ---- Performance summary helper ----------------------------------------
+    test("Perf summary picks the longest and shortest played words", () => {
+      const b = bestWords(["cat", "elephant", "dog", "ox"]);
+      eq(b.longest, "elephant", "longest word found");
+      eq(b.shortest, "ox", "shortest word found");
+      ok(bestWords([]) === null, "empty list yields no summary");
     });
 
     // ---- render ------------------------------------------------------------

@@ -43,8 +43,11 @@ Each of these should become a unit test against the rules in `game.js`:
    and (with `BLOCK_ENABLED = true`) not accepted.
 9. **Typo help** — on an invalid word, suggest the closest *common* word
    (ranked via `freq.js`).
-10. **Starting word** — the opening word is approachable (drawn from the
-    frequency list) and never a blocked word.
+10. **Starting letter** — the round opens on a single approachable letter (the
+    first letter of a common pooled word, so easy words exist); no seed word is
+    shown and the chain starts empty.
+11. ~~**Theme persistence**~~ — **retired.** The Pixel/Ghibli toggle was dropped
+    for a single arcade theme; see ADR-005 (supersedes ADR-003).
 
 ## Non-functional requirements
 
@@ -52,6 +55,10 @@ Each of these should become a unit test against the rules in `game.js`:
 - Runs from a double-click (all data bundled).
 - Free-tier hosting (GitHub Pages → Supabase free tier).
 - No PII stored beyond a chosen display name (cap 16 chars).
+- **Primary target: school Chromebooks** (laptop form factor) — the 3-column
+  layout is designed for that. The single-column collapse also covers phones,
+  but phones are a **secondary**, student's-own-device case (no phones at
+  school), so mobile polish is lower priority. No horizontal scroll. See ADR-004.
 
 ---
 
@@ -80,6 +87,60 @@ Format: Context / Options / Decision / Consequences.
 - **Consequences / rationale:** _Brandon to fill in — why Supabase over Firebase?
   Writing this down is the learning rep._
 
+### ADR-003 — Two skins via CSS custom properties + a body-class toggle
+
+- **Context:** #3 resolved to offering **two user-switchable themes** — *Pixel*
+  (arcade) and *Ghibli* (forest) — over one shared layout, rather than picking a
+  single look. Need a theming mechanism that keeps the **no-build** non-goal.
+- **Options:** (a) two separate stylesheets swapped via `<link>`; (b) a CSS
+  preprocessor / build that generates per-theme files; (c) CSS **custom
+  properties** keyed off a `body` class, switched at runtime.
+- **Decision:** (c). All theme tokens are CSS variables defined under
+  `body.pixel` / `body.ghibli`; ~4 lines of JS swap the class and persist the
+  choice in `localStorage`. One stylesheet, no build.
+- **Consequences:** Most differences are variable-driven; the genuinely
+  structural ones (pixel hard edges vs. Ghibli rounded, the two fun-zones,
+  display fonts) are theme-scoped rules. A third theme later = one more token
+  block + a few scoped overrides. Preserves the double-click / no-build
+  property. Slightly larger single stylesheet. Spike:
+  `theme-previews/11-themed-toggle.html`.
+
+### ADR-005 — Single arcade theme (supersedes ADR-003)
+
+- **Context:** ADR-003 shipped two user-switchable skins (Pixel / Ghibli) via a
+  body-class toggle. In playtest the dual theme split focus and doubled the
+  styling/QA surface for no classroom benefit — the arcade look is the one that
+  lands. With a Jul 3 deploy, focus beats breadth.
+- **Options:** (a) keep both themes; (b) keep Ghibli, drop Pixel; (c) drop the
+  toggle and ship Pixel (arcade) only.
+- **Decision:** (c). Removed the toggle, the Ghibli token block + scoped rules,
+  and the two-fun-zone setup. `theme.js` is no longer loaded by the game (kept
+  only for `preview.html`). Stylesheet is now single-theme (no `body.pixel`
+  prefix). Requirement #11 (theme persistence) is retired.
+- **Consequences:** Smaller CSS, one look to QA. Ghibli is recoverable from git
+  history on the `redesign-dual-theme` branch if ever wanted. The CSS-variable
+  token structure stays, so re-introducing a theme later is still cheap.
+- **Bundled changes this branch:** fun-zone is now a single large ASCII "co-pilot"
+  face that reacts good/bad (replaces the robot/spirit, and the removed "+1"
+  text — the face is the confirmation); the scoreboard is one ranked list with
+  medals on 1–3 and the live "You" row merged in at its real rank (replaces the
+  separate podium + climb); the round starts on a letter with an empty chain
+  (req #10).
+
+### ADR-004 — Wide 3-column play layout, collapsing to one column
+
+- **Context:** On a laptop the single-column play wastes the space either side.
+  The redesign adds a **word-chain tracker** (left) and the **live scoreboard**
+  (right) flanking the play area, plus a fun-zone below it.
+- **Options:** (a) keep single column; (b) 3 columns on wide screens, stacking
+  to one column on small screens.
+- **Decision:** (b). Deploy target is personal computers, so the wide layout is
+  the primary form; it **must** collapse to a single stacked column on phones /
+  small Chromebooks.
+- **Consequences:** Uses laptop space well; adds a media-query breakpoint and
+  must be tested at small widths (nothing clipped, no horizontal scroll). The
+  play area stays usable standalone if the rails are hidden.
+
 ---
 
 ## Milestones
@@ -95,3 +156,24 @@ Format: Context / Options / Decision / Consequences.
   changes (README, phase 3)
 - **M4 — Deploy to GitHub Pages** ⏳ pending — **target 2026-07-03** (before the
   mid-July break, for the in-school trial)
+
+### Redesign scope (ships within M4)
+
+The dual-theme arcade redesign (issues #1, #2, #3 + the new layout / word-tracker
+/ fun-zone / red-flash-bug issues). To protect the Jul 3 trial it ships as an
+**MVP cut** — correct and themed, but with polish deferred:
+
+**In for the trial (static-but-correct):**
+- Two themes (Pixel, Ghibli) + user toggle, choice persisted (ADR-003).
+- 3-column play layout, collapsing to one column on small screens (ADR-004).
+- Word-chain tracker (from the current round).
+- Scoreboard: top-3 pinned + embellished; player climbs from 0.
+- Fun-zone: ambient only (no score reactivity).
+- Game Over screen, themed (#1).
+- Fix the input-flashes-red bug.
+
+**Fast-follow (post-deploy, explicitly deferred — do NOT let these gate Jul 3):**
+- Fun-zone score reactivity (ship advances / spirit reacts on a point).
+- Full live climb vs *shared* scores — depends on M3 (Supabase); until then the
+  climb chases the device's saved scores.
+- Visual polish, incl. any word-entry emphasis (kept modest for now).

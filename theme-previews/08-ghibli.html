@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shiritori — Ghibli (wide)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Kosugi+Maru&display=swap" rel="stylesheet" />
+<style>
+/* ===== GHIBLI. deep dusk sky (kept rich for contrast) + drifting clouds +
+   rolling hills + dust motes. warm "paper lantern" panels = DARK text on
+   glowing cream (fixes Alto's washed-out legibility). wide 3-col layout. ===== */
+:root{
+  --ink:#2f2a20; --muted:#7c7361;
+  --cream:rgba(252,246,232,.95); --cream-2:rgba(252,246,232,.82);
+  --gold:#e3a043; --gold-deep:#c07e2a; --green:#5d934f; --red:#cf5740; --good:#4f9d5a;
+  --line:rgba(120,90,50,.30); --glow:0 8px 30px rgba(20,30,40,.28);
+  --f:"Zen Maru Gothic",system-ui,sans-serif; --fj:"Kosugi Maru",sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:var(--f);color:#f6efe0;min-height:100vh;
+  background:linear-gradient(180deg,#172238 0%,#274a4f 36%,#3c6b54 62%,#6d7a45 84%,#9a7c3e 100%);
+  background-attachment:fixed;}
+/* drifting clouds */
+body::before{content:"";position:fixed;inset:-5% -20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(closest-side,rgba(255,252,245,.20),transparent 72%) 5% 18%/300px 120px no-repeat,
+    radial-gradient(closest-side,rgba(255,252,245,.15),transparent 72%) 55% 10%/380px 140px no-repeat,
+    radial-gradient(closest-side,rgba(255,252,245,.13),transparent 72%) 92% 26%/320px 120px no-repeat;
+  animation:drift 70s linear infinite;}
+@keyframes drift{to{transform:translateX(-180px);}}
+/* rolling hills */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:28vh;z-index:-1;background:#223a2c;
+  clip-path:polygon(0 60%,25% 38%,52% 56%,78% 36%,100% 52%,100% 100%,0 100%);}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:10px 16px 60px;}
+.state-label{text-align:center;margin:32px 0 8px;font-size:.74rem;letter-spacing:3px;color:rgba(246,239,224,.7);text-transform:uppercase;font-weight:700;}
+.jp,.jp-inline,.msg-jp,.er-jp{font-family:var(--fj);}
+.jp{display:block;margin-top:6px;} .jp-inline{font-size:.9em;}
+
+.play-wrap{display:flex;gap:16px;justify-content:center;align-items:flex-start;}
+.app{flex:0 0 470px;max-width:470px;text-align:center;position:relative;padding:22px 20px 28px;overflow:hidden;
+  background:var(--cream);border:1px solid var(--line);border-radius:24px;box-shadow:var(--glow);color:var(--ink);}
+.app.center{margin:0 auto;}
+.rail{flex:0 0 214px;background:var(--cream-2);border:1px solid var(--line);border-radius:22px;box-shadow:var(--glow);padding:16px 13px;color:var(--ink);backdrop-filter:blur(4px);}
+.rail-head{font-weight:900;font-size:.86rem;color:var(--gold-deep);margin-bottom:14px;text-align:center;line-height:1.4;}
+.rail-head .jp-inline{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;font-weight:500;}
+/* dust motes rising in play area */
+.app::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.45;
+  background-image:radial-gradient(rgba(255,240,205,.95) 1.4px,transparent 2px);background-size:64px 84px;animation:rise 13s linear infinite;}
+@keyframes rise{to{background-position:26px -84px;}}
+.app>*{position:relative;z-index:1;}
+
+h1{font-weight:900;font-size:2.7rem;letter-spacing:1px;margin:12px 0 4px;color:#fff8e8;text-shadow:0 3px 20px rgba(227,160,67,.55);}
+.app h1{color:var(--ink);text-shadow:none;}
+.subtitle{font-weight:500;font-size:1.02rem;line-height:1.6;margin:8px 0 28px;color:var(--ink);}
+.app.center .subtitle{color:var(--ink);}
+h2{font-weight:900;font-size:1.9rem;margin:4px 0 8px;color:var(--ink);}
+
+button{font:inherit;cursor:pointer;border:0;}
+.primary{font-weight:700;font-size:1.02rem;color:#4a300f;background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-radius:999px;padding:13px 30px;box-shadow:0 8px 20px rgba(192,126,42,.4);transition:transform .12s,filter .2s;}
+.primary:hover{filter:brightness(1.05);} .primary:active{transform:translateY(2px);}
+.big{font-size:1.15rem;padding:16px 46px;}
+.link{display:block;margin:16px auto 0;background:none;color:var(--gold-deep);font-weight:700;font-size:.98rem;padding:8px;}
+.app .link{color:var(--gold-deep);}
+.help{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--gold-deep);font-size:1.05rem;font-weight:700;z-index:2;}
+
+.hud{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:16px;padding:13px 6px;margin:8px 0 16px;}
+.hud-item{flex:1;display:flex;flex-direction:column;gap:4px;}
+.label{font-size:.66rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700;}
+#timer,#score{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);} #score{color:var(--gold-deep);} #lives{font-size:1.1rem;}
+
+.chain{display:flex;gap:10px;margin-bottom:14px;}
+.last-word{flex:1;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px;justify-content:center;}
+.last-word .label,.need-letter .label{font-size:.64rem;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;font-weight:700;}
+#current-word{font-size:1.5rem;font-weight:900;word-break:break-all;color:var(--ink);}
+.need-letter{flex:0 0 94px;background:linear-gradient(180deg,rgba(227,160,67,.30),rgba(192,126,42,.18));border:1px solid rgba(192,126,42,.5);border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:2px;justify-content:center;}
+#required-letter{font-size:2.7rem;font-weight:900;color:var(--gold-deep);line-height:1;text-shadow:0 2px 10px rgba(227,160,67,.5);}
+
+form{display:flex;gap:8px;}
+input{flex:1;font:inherit;font-size:1.02rem;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.8);color:var(--ink);}
+input::placeholder{color:var(--muted);} input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(227,160,67,.22);}
+.message{min-height:2.2em;margin:14px 0 0;font-size:1.05rem;font-weight:700;}
+.msg-en{display:block;} .message.good .msg-en{color:var(--good);} .message.bad .msg-en{color:var(--red);}
+.msg-jp{display:block;font-size:.86rem;color:var(--muted);font-family:var(--fj);margin-top:3px;font-weight:500;}
+
+/* word-chain rail */
+.wordchain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.wordchain li{font-weight:700;text-align:center;padding:7px 4px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.55);position:relative;color:var(--ink);}
+.wordchain li+li::before{content:"❀";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:.62rem;color:var(--gold);}
+.wordchain li.now{color:#4a300f;background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-color:var(--gold-deep);}
+
+/* chase rail */
+.chase-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+.chase-row{display:flex;align-items:center;gap:8px;padding:9px 11px;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:12px;color:var(--ink);}
+.chase-rank{font-weight:900;color:var(--muted);min-width:16px;}
+.chase-name{flex:1;font-weight:700;font-size:.96rem;} .chase-pts{font-weight:900;}
+.chase-row.next{border-color:rgba(192,126,42,.55);border-style:dashed;}
+.chase-delta{font-size:.66rem;font-weight:900;color:#4a300f;background:var(--gold);border-radius:999px;padding:2px 7px;}
+.chase-row.you{background:linear-gradient(180deg,rgba(227,160,67,.34),rgba(192,126,42,.2));border-color:rgba(192,126,42,.55);}
+.chase-row.you .chase-rank,.chase-row.you .chase-name,.chase-row.you .chase-pts{color:#4a300f;}
+.chase-row.passed{opacity:.6;} .chase-row.passed .chase-rank{color:var(--gold-deep);} .chase-check{color:var(--good);}
+.chase-toast{margin:12px 0 0;text-align:center;font-weight:900;font-size:.95rem;color:var(--gold-deep);line-height:1.3;}
+
+.end-reason{margin:6px 0 14px;}
+.er-en{display:block;font-size:1.3rem;font-weight:900;color:var(--ink);}
+.er-jp{display:block;font-size:.88rem;color:var(--muted);font-family:var(--fj);margin-top:3px;}
+.final{font-size:1.18rem;font-weight:700;color:var(--ink);} #final-score{font-size:1.6rem;font-weight:900;color:var(--gold-deep);}
+.final .jp{display:inline;font-size:.84rem;color:var(--muted);}
+#mistakes-review{margin:20px 0;text-align:left;}
+#mistakes-review h3{text-align:center;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:700;}
+.review-list{list-style:none;padding:0;margin:0;}
+.review-list li{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;padding:11px 15px;margin-bottom:8px;font-weight:700;color:var(--ink);}
+.bad-word{color:var(--red);text-decoration:line-through;} .good-word{color:var(--good);font-weight:900;}
+.leaderboard{margin-top:30px;text-align:left;}
+.leaderboard h2{text-align:center;font-size:1.5rem;margin-bottom:14px;}
+#leaderboard-list{list-style:none;padding:0;margin:0;counter-reset:rank;}
+#leaderboard-list li{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;counter-increment:rank;font-weight:700;color:var(--ink);}
+#leaderboard-list li::before{content:counter(rank);font-weight:900;color:var(--muted);min-width:24px;}
+#leaderboard-list li:nth-child(1)::before{color:var(--gold-deep);}
+.lb-name{flex:1;margin-left:6px;} .lb-score{font-weight:900;color:var(--gold-deep);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="state-label">Start</p>
+  <main class="app center"><section class="screen">
+    <h1>Shiritori</h1>
+    <p class="subtitle">English word chain — each word starts with the last letter of the one before.</p>
+    <button class="primary big">Start / スタート</button>
+    <button class="link">How to play / あそびかた</button>
+  </section></main>
+
+  <p class="state-label">In play — wide layout (word chain · play+dust motes · live ranks)</p>
+  <div class="play-wrap">
+    <aside class="rail rail-left">
+      <div class="rail-head">Word chain<span class="jp-inline">れんさ</span></div>
+      <ol class="wordchain">
+        <li>star</li><li>rabbit</li><li>tiger</li><li>robot</li><li>train</li><li>nest</li><li>tomato</li><li class="now">orange</li>
+      </ol>
+    </aside>
+    <main class="app"><section class="screen">
+      <button class="help" type="button">?</button>
+      <div class="hud">
+        <div class="hud-item"><span class="label">Time</span><span id="timer">2:14</span></div>
+        <div class="hud-item"><span class="label">Score</span><span id="score">8</span></div>
+        <div class="hud-item"><span class="label">Lives</span><span id="lives">❤️❤️🖤</span></div>
+      </div>
+      <div class="chain">
+        <div class="last-word"><span class="label">Last word</span><span id="current-word">orange</span></div>
+        <div class="need-letter"><span class="label">Starts</span><span id="required-letter">E</span></div>
+      </div>
+      <div id="entry-wrap"><form><input type="text" value="elephant" /><button class="primary">Go</button></form></div>
+      <p class="message good"><span class="msg-en">Nice! +1</span><span class="msg-jp">いいね！+1</span></p>
+    </section></main>
+    <aside class="rail rail-right">
+      <div class="rail-head">Climb the ranks<span class="jp-inline">Record · Yuki 14</span></div>
+      <ul class="chase-list">
+        <li class="chase-row"><span class="chase-rank">1</span><span class="chase-name">Yuki</span><span class="chase-pts">14</span></li>
+        <li class="chase-row"><span class="chase-rank">2</span><span class="chase-name">Haru</span><span class="chase-pts">11</span></li>
+        <li class="chase-row next"><span class="chase-rank">3</span><span class="chase-name">Sora</span><span class="chase-delta">+1</span><span class="chase-pts">9</span></li>
+        <li class="chase-row you"><span class="chase-rank">4</span><span class="chase-name">You</span><span class="chase-pts">8</span></li>
+        <li class="chase-row passed"><span class="chase-rank">5</span><span class="chase-name">Ren <span class="chase-check">✓</span></span><span class="chase-pts">7</span></li>
+        <li class="chase-row passed"><span class="chase-rank">6</span><span class="chase-name">Mio <span class="chase-check">✓</span></span><span class="chase-pts">5</span></li>
+      </ul>
+      <p class="chase-toast">▲ Passed Ren!<br>You're 4th.</p>
+    </aside>
+  </div>
+
+  <p class="state-label">Game over</p>
+  <main class="app center"><section class="screen">
+    <h2>Game Over</h2>
+    <p class="end-reason"><span class="er-en">⏰ Time's up!</span><span class="er-jp">じかんぎれ！</span></p>
+    <p class="final">Score: <strong id="final-score">9</strong> <span class="jp">スコア</span></p>
+    <div id="mistakes-review"><h3>Review these / <span class="jp-inline">ふくしゅう</span></h3>
+      <ul class="review-list">
+        <li><span class="bad-word">elefant</span> → <span class="good-word">elephant</span></li>
+        <li><span class="bad-word">tomatoe</span> → <span class="good-word">tomato</span></li>
+      </ul></div>
+    <section class="leaderboard"><h2>Top 20</h2>
+      <ol id="leaderboard-list">
+        <li><span class="lb-name">Yuki</span><span class="lb-score">14</span></li>
+        <li><span class="lb-name">Haru</span><span class="lb-score">11</span></li>
+        <li><span class="lb-name">You</span><span class="lb-score">9</span></li>
+        <li><span class="lb-name">Sora</span><span class="lb-score">9</span></li>
+        <li><span class="lb-name">Ren</span><span class="lb-score">7</span></li>
+      </ol></section>
+  </section></main>
+</div>
+</body>
+</html>

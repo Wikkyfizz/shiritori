@@ -267,7 +267,7 @@ function classify(word) {
   if (word.length < 3) return { reason: "short" };
   if (word[0] !== state.required) return { reason: "letter" };
   if (state.used.has(word)) return { reason: "repeat" };
-  if (BLOCK_ENABLED && BLOCKED.has(word)) return { reason: "unknown" }; // no hint
+  if (BLOCK_ENABLED && BLOCKED.has(word)) return { reason: "blocked" }; // no hint
   if (!WORDS.has(word)) return { reason: "unknown", suggestion: suggest(word) };
   return null;
 }
@@ -339,6 +339,16 @@ function flyAway(word, badFirst) {
   fly.addEventListener("animationend", () => fly.remove());
 }
 
+// A blocked word may be real English, so it isn't a mistake: no life lost, and
+// it stays out of the end-of-round review list.
+function handleBlocked() {
+  setMessage("Not allowed here. Try another word.", "この ことばは つかえないよ。", "bad");
+  shakeInput();
+  const input = el("word-input");
+  input.value = "";
+  input.focus();
+}
+
 function handleMistake(word, info) {
   state.lives -= 1;
   render();
@@ -389,7 +399,9 @@ function submitWord(raw) {
   if (!word) return;
 
   const info = classify(word);
-  if (info) {
+  if (info && info.reason === "blocked") {
+    handleBlocked();
+  } else if (info) {
     handleMistake(word, info);
   } else {
     // Rank before/after this point decides whether to fire a milestone face.
@@ -520,7 +532,7 @@ async function renderBoard({ provisional = null, mine = null } = {}) {
     list.innerHTML = '<li class="empty">No scores yet.</li>';
     return;
   }
-  const youRow = `<li class="lb-you blink"><span class="lb-name">Your score / <span class="jp-inline">なまえ</span></span><span class="lb-score">${provisional}</span></li>`;
+  const youRow = `<li class="lb-you blink"><span class="lb-name">Your score / <span class="jp-inline">スコア</span></span><span class="lb-score">${provisional}</span></li>`;
   const rows = [];
   let placed = false, highlighted = false;
   for (const s of scores) {

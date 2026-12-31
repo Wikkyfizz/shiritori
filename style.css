@@ -72,11 +72,11 @@ h2{ margin:4px 0 8px; font-family:var(--fd); font-size:1.1rem; font-weight:900; 
 
 /* ---------- HUD / CHAIN ---------- */
 .hud{ display:flex; justify-content:space-between; gap:8px; background:var(--panel2); border:var(--bw) solid var(--line);
-  border-radius:var(--radius-sm); padding:11px 6px; margin:2px 0 14px; }
+  border-radius:var(--radius-sm); padding:11px 6px; margin:2px 38px 14px 0; }
 .hud-item{ flex:1; display:flex; flex-direction:column; gap:4px; }
 .label{ font-family:var(--fd); font-size:.52rem; letter-spacing:1px; color:var(--muted); text-transform:uppercase; font-weight:700; }
 #timer,#score{ font-family:var(--fd); font-size:1rem; font-weight:900; color:var(--play-text); } #score{ color:var(--accent); }
-#lives{ font-size:1.05rem; letter-spacing:2px; }
+#lives{ font-size:1.05rem; letter-spacing:2px; white-space:nowrap; }
 
 .chain{ display:flex; gap:10px; margin-bottom:14px; align-items:stretch; }
 .need-letter{ flex:0 0 130px; border:var(--bw) solid var(--accent); border-radius:var(--radius-sm); padding:8px 6px;
@@ -203,9 +203,10 @@ h2{ margin:4px 0 8px; font-family:var(--fd); font-size:1.1rem; font-weight:900; 
 .review-list{ list-style:none; padding:0; margin:0; }
 .review-list li{ background:var(--panel2); border:var(--bw) solid var(--line); border-radius:var(--radius-sm); padding:10px 14px; margin-bottom:8px; font-size:1.25rem; font-weight:700; color:var(--play-text); }
 .bad-word{ color:var(--bad); text-decoration:line-through; } .good-word{ color:var(--good); font-weight:900; }
-#save-form{ display:flex; gap:9px; justify-content:center; margin-top:8px; }
+#save-form{ display:flex; gap:9px; justify-content:center; margin:8px 0 20px; }
+#save-form .primary{ white-space:nowrap; }
 #name-input{ font-family:var(--fb); font-size:1.5rem; font-weight:700; padding:11px 14px; border:var(--bw) solid var(--accent); border-radius:var(--radius-sm);
-  background:var(--input-bg); color:var(--play-text); max-width:240px; }
+  background:var(--input-bg); color:var(--play-text); max-width:240px; min-width:0; flex:1; }
 #name-input:focus{ outline:none; box-shadow:0 0 0 3px var(--accent-soft); animation:none; }
 @media (prefers-reduced-motion: no-preference){
   #name-input{ animation:nameglow 2.1s ease-in-out infinite; }   /* nudge: enter your name */
@@ -273,7 +274,8 @@ ruby rt{ font-size:.6em; color:var(--muted); }
   .wordchain{ max-height:170px; } .scoreboard{ max-height:220px; }
   .funzone{ min-height:160px; }
   .app.center, .app.over, dialog{ width:100%; }
-  .over-grid{ flex-direction:column; }
+  .over-grid{ flex-direction:column; align-items:stretch; }
+  #name-input{ max-width:none; }
   .over #leaderboard-list{ max-height:260px; }
 }
 @media (max-width: 520px){ .funzone{ display:none; } }

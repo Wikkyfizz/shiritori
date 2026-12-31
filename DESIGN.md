@@ -4,12 +4,18 @@ Status: living document. Update it when a decision changes, *then* change the co
 For architecture, deploy steps, and the data files, see `README.md` — this doc
 does not repeat them. This doc covers the *why* and the *what's done*.
 
+**Where it stands:** live since 2026-06-29 at https://wikkyfizz.github.io/shiritori/.
+The rules, the interface and a per-device leaderboard are done. The shared school
+leaderboard is not built.
+
 ---
 
 ## Goals
 
-- An async English word-chain game ESL students can play on their own phones.
-- A shared school leaderboard that creates light competition.
+- An async English word-chain game ESL students can play on school
+  Chromebooks or their own phones.
+- A shared school leaderboard that creates light competition. *(Not built yet;
+  scores are per device. See ADR-002.)*
 - Deployable as a static site with zero build step and free hosting.
 
 ## Non-Goals (what we are deliberately NOT building)
@@ -29,7 +35,7 @@ does not repeat them. This doc covers the *why* and the *what's done*.
 
 ## Functional requirements (each line is a future test)
 
-Each of these should become a unit test against the rules in `game.js`:
+Requirements 1–10 are each tested in `test.html` against the real `game.js`:
 
 1. **Chain rule** — a word must start with the last letter of the previous word.
 2. **Length** — words under 3 letters are rejected.
@@ -40,7 +46,8 @@ Each of these should become a unit test against the rules in `game.js`:
 6. **Timer** — a round lasts 3 minutes.
 7. **Scoring** — each valid word = 1 point.
 8. **Blocklist** — blocked words are never the starting word, never suggested,
-   and (with `BLOCK_ENABLED = true`) not accepted.
+   and (with `BLOCK_ENABLED = true`) not accepted. The player is told the word
+   isn't allowed and keeps the life, because it may be a real English word.
 9. **Typo help** — on an invalid word, suggest the closest *common* word
    (ranked via `freq.js`).
 10. **Starting letter** — the round opens on a single approachable letter (the
@@ -67,7 +74,7 @@ Each of these should become a unit test against the rules in `game.js`:
 Short record of *why* a fork went the way it did, so it isn't re-litigated.
 Format: Context / Options / Decision / Consequences.
 
-### ADR-001 — Dictionary: generic word list for v1
+### ADR-001 — Dictionary: generic word list for v1  *(word source replaced by ADR-006)*
 
 - **Context:** Graded ESL vocab (e.g. Oxford 3000/5000) has more pedagogical
   value; a generic list (`words_alpha`, ~370k) has far better coverage and zero
@@ -79,15 +86,17 @@ Format: Context / Options / Decision / Consequences.
   "Data files"). `freq.js` already biases *suggestions* and *starting words*
   toward common words, which softens this.
 
-### ADR-002 — Leaderboard backend: Supabase (phase 3)  *(rationale TODO)*
+### ADR-002 — Leaderboard backend: Supabase, deferred past launch
 
 - **Context:** Need shared, persistent scores on a free tier. Firebase and
   Supabase both qualify.
-- **Decision:** Supabase (concrete steps already in README).
-- **Consequences / rationale:** _Brandon to fill in — why Supabase over Firebase?
-  Writing this down is the learning rep._
+- **Decision:** Launch with per-device scores and leave the shared board for later.
+  Supabase is the planned backend (steps in README).
+- **Consequences:** The game could launch without a server or accounts, but
+  classmates can't see each other's scores yet. Only `leaderboard.js` has to
+  change when the shared board is added.
 
-### ADR-003 — Two skins via CSS custom properties + a body-class toggle
+### ADR-003 — Two skins via CSS custom properties + a body-class toggle  *(superseded by ADR-005)*
 
 - **Context:** #3 resolved to offering **two user-switchable themes** — *Pixel*
   (arcade) and *Ghibli* (forest) — over one shared layout, rather than picking a
@@ -105,28 +114,6 @@ Format: Context / Options / Decision / Consequences.
   property. Slightly larger single stylesheet. Spike:
   `theme-previews/11-themed-toggle.html`.
 
-### ADR-005 — Single arcade theme (supersedes ADR-003)
-
-- **Context:** ADR-003 shipped two user-switchable skins (Pixel / Ghibli) via a
-  body-class toggle. In playtest the dual theme split focus and doubled the
-  styling/QA surface for no classroom benefit — the arcade look is the one that
-  lands. With a Jul 3 deploy, focus beats breadth.
-- **Options:** (a) keep both themes; (b) keep Ghibli, drop Pixel; (c) drop the
-  toggle and ship Pixel (arcade) only.
-- **Decision:** (c). Removed the toggle, the Ghibli token block + scoped rules,
-  and the two-fun-zone setup. `theme.js` is no longer loaded by the game (kept
-  only for `preview.html`). Stylesheet is now single-theme (no `body.pixel`
-  prefix). Requirement #11 (theme persistence) is retired.
-- **Consequences:** Smaller CSS, one look to QA. Ghibli is recoverable from git
-  history on the `redesign-dual-theme` branch if ever wanted. The CSS-variable
-  token structure stays, so re-introducing a theme later is still cheap.
-- **Bundled changes this branch:** fun-zone is now a single large ASCII "co-pilot"
-  face that reacts good/bad (replaces the robot/spirit, and the removed "+1"
-  text — the face is the confirmation); the scoreboard is one ranked list with
-  medals on 1–3 and the live "You" row merged in at its real rank (replaces the
-  separate podium + climb); the round starts on a letter with an empty chain
-  (req #10).
-
 ### ADR-004 — Wide 3-column play layout, collapsing to one column
 
 - **Context:** On a laptop the single-column play wastes the space either side.
@@ -141,6 +128,44 @@ Format: Context / Options / Decision / Consequences.
   must be tested at small widths (nothing clipped, no horizontal scroll). The
   play area stays usable standalone if the rails are hidden.
 
+### ADR-005 — Single arcade theme (supersedes ADR-003)
+
+- **Context:** ADR-003 shipped two user-switchable skins (Pixel / Ghibli) via a
+  body-class toggle. In playtest the dual theme split focus and doubled the
+  styling/QA surface for no classroom benefit — the arcade look is the one that
+  lands. With a Jul 3 deploy, focus beats breadth.
+- **Options:** (a) keep both themes; (b) keep Ghibli, drop Pixel; (c) drop the
+  toggle and ship Pixel (arcade) only.
+- **Decision:** (c). Removed the toggle, the Ghibli token block + scoped rules,
+  and the two-fun-zone setup. `theme.js` is no longer loaded by the game (kept
+  only for `preview.html`). Stylesheet is now single-theme (no `body.pixel`
+  prefix). Requirement #11 (theme persistence) is retired.
+- **Consequences:** Smaller CSS, one look to QA. Ghibli is recoverable from git
+  history (commit `fec8b89`) if ever wanted. The CSS-variable
+  token structure stays, so re-introducing a theme later is still cheap.
+- **Bundled changes this branch:** fun-zone is now a single large ASCII "co-pilot"
+  face that reacts good/bad (replaces the robot/spirit, and the removed "+1"
+  text — the face is the confirmation); the scoreboard is one ranked list with
+  medals on 1–3 and the live "You" row merged in at its real rank (replaces the
+  separate podium + climb); the round starts on a letter with an empty chain
+  (req #10).
+
+### ADR-006 — Dictionary: curated list instead of `words_alpha`
+
+- **Context:** In testing, the ADR-001 list failed both ways. It accepted strings
+  that aren't words ("aaa", "efph") and rejected everyday ones ("website",
+  "blog"). Blocked words were also reported as "Not an English word", which is
+  untrue for words like "suck".
+- **Options:** (a) keep `words_alpha` and patch it by hand; (b) a curated
+  spell-checker list; (c) a graded ESL list.
+- **Decision:** (b), the English Speller Database at its "large" size, with US and
+  British spelling. Names are left out, except days, months, holidays, and common
+  places and nationalities, which learners meet early.
+- **Consequences:** ~133k words instead of ~370k, and a file a third of the size.
+  Rare but real words still pass. Most names are rejected. The blocklist now
+  covers inflected forms, unblocks 15 ordinary words, and has its own message
+  that costs no life.
+
 ---
 
 ## Milestones
@@ -152,28 +177,24 @@ Format: Context / Options / Decision / Consequences.
     so they exercise the shipped code, not a copy.
 - **M2 — Single-device UI + local leaderboard** ✅ done (`index.html`,
   localStorage via `leaderboard.js`)
-- **M3 — Shared leaderboard (Supabase)** ⏳ pending — only `leaderboard.js`
-  changes (README, phase 3)
-- **M4 — Deploy to GitHub Pages** ⏳ pending — **target 2026-07-03** (before the
-  mid-July break, for the in-school trial)
+- **M3 — Shared leaderboard (Supabase)** ⏳ not started. Only `leaderboard.js`
+  changes (README, "Leaderboard").
+- **M4 — Deploy to GitHub Pages** ✅ done 2026-06-29, ahead of the 2026-07-03
+  target.
 
-### Redesign scope (ships within M4)
+### What launched, and what was cut
 
-The dual-theme arcade redesign (issues #1, #2, #3 + the new layout / word-tracker
-/ fun-zone / red-flash-bug issues). To protect the Jul 3 trial it ships as an
-**MVP cut** — correct and themed, but with polish deferred:
+The arcade redesign shipped as part of M4.
 
-**In for the trial (static-but-correct):**
-- Two themes (Pixel, Ghibli) + user toggle, choice persisted (ADR-003).
-- 3-column play layout, collapsing to one column on small screens (ADR-004).
-- Word-chain tracker (from the current round).
-- Scoreboard: top-3 pinned + embellished; player climbs from 0.
-- Fun-zone: ambient only (no score reactivity).
-- Game Over screen, themed (#1).
-- Fix the input-flashes-red bug.
+**Launched:**
+- One arcade theme (ADR-005).
+- 3-column play layout that collapses to one column on small screens (ADR-004).
+- Word-chain tracker.
+- Live scoreboard: top 3 pinned, with the player climbing past this device's
+  saved scores.
+- Co-pilot face that reacts to good and bad moves.
+- Game Over screen with the player's mistakes to review.
 
-**Fast-follow (post-deploy, explicitly deferred — do NOT let these gate Jul 3):**
-- Fun-zone score reactivity (ship advances / spirit reacts on a point).
-- Full live climb vs *shared* scores — depends on M3 (Supabase); until then the
-  climb chases the device's saved scores.
-- Visual polish, incl. any word-entry emphasis (kept modest for now).
+**Cut or deferred:**
+- The second (Ghibli) theme: built, playtested, then dropped (ADR-005).
+- The shared leaderboard, and climbing against classmates' scores (M3, issue #2).

@@ -4,12 +4,17 @@ A browser word-chain game for ESL students. Type a word that starts with the
 **last letter** of the previous word. 3-letter minimum, no repeats, 3 lives,
 3-minute timer. Each valid word = 1 point.
 
+**Play it:** https://wikkyfizz.github.io/shiritori/ · **Why it works the way it
+does:** [DESIGN.md](DESIGN.md)
+
+Planned and directed by Brandon; code written with AI coding tools.
+
 Built as a static site (plain HTML/CSS/JS) — no build step.
 
 ## Run locally
 
 Just open `index.html` in a browser (double-click). The dictionary
-(`words.js`, ~370k words) is bundled, so no server is needed.
+(`words.js`, ~133k words) is bundled, so no server is needed.
 
 ## Deploy (GitHub Pages)
 
@@ -19,9 +24,8 @@ Just open `index.html` in a browser (double-click). The dictionary
 
 ## Leaderboard
 
-Scores currently save to **localStorage** — per-device only. Since students
-play on their own phones, the next phase swaps in a shared backend so everyone
-sees the same Top 20.
+Scores save to **localStorage**, so each device has its own Top 20. A shared
+leaderboard is designed but not built; the steps are below.
 
 ### Swapping in Supabase (phase 3)
 
@@ -64,8 +68,12 @@ flag it if it becomes a problem (a tiny serverless function could sign scores).
 
 ## Data files
 
-- `words.js` — accepted dictionary (`words_alpha`, 3+ letters, ~370k words).
-  Swap for a graded ESL list by regenerating as `window.WORD_BLOB="w1 w2 …";`.
+- `words.js` — accepted dictionary, ~133k words, built from the
+  [English Speller Database](https://github.com/en-wl/wordlist) (size 70, US + GB
+  spelling, variant level 4, diacritics stripped). Kept: lowercase entries of 3+
+  letters. Added by hand: days, months, holidays, and common places and
+  nationalities. The licence notice is at the top of the file and must stay there.
+  To swap in a graded ESL list, regenerate it as `window.WORD_BLOB="w1 w2 …";`.
 - `freq.js` — top 50k words by frequency, used to **rank typo suggestions**
   (common words win) and to pick **approachable starting words**. Acceptance
   does NOT depend on frequency — any correctly-spelled dictionary word passes.

@@ -17,7 +17,7 @@ requirements, and decisions; `README.md` for architecture and deploy.
 - `leaderboard.js` — score persistence. localStorage now; Supabase in phase 3.
   **Swapping the backend should touch only this file.**
 - `style.css` — styling
-- `words.js` — bundled dictionary (~370k words). **Large generated file — don't
+- `words.js` — bundled dictionary (~133k words). **Large generated file — don't
   hand-edit; regenerate.**
 - `freq.js` — frequency list for ranking typo suggestions + picking start words.
   **Large generated file — don't hand-edit.**

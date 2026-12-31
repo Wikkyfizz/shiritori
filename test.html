@@ -171,11 +171,26 @@
       if (blocked) {
         setupRound({ required: blocked[0] });
         const r = classify(blocked);
-        ok(r && r.reason === "unknown", `blocked word '${blocked}' is not accepted`);
+        ok(r && r.reason === "blocked", "a blocked word is not accepted");
         ok(r && !r.suggestion, "blocked word yields no suggestion (never surfaced as a hint)");
       } else {
         ok(true, "(no in-dictionary blocked word available to test acceptance — skipped)");
       }
+      if (blocked) {
+        startGame();
+        state.required = blocked[0];
+        submitWord(blocked);
+        ok(state.lives === START_LIVES && state.score === 0, "a blocked word costs no life and scores nothing");
+        ok(state.mistakes.length === 0, "a blocked word isn't listed as a mistake");
+        ok(!/English word/.test(el("message").textContent), "a blocked word isn't called 'not an English word'");
+        clearInterval(state.timerId);
+        state.playing = false;
+      }
+      for (const w of ["suck", "tit", "butt", "website", "laptops", "monday", "japanese", "color", "colour"]) {
+        setupRound({ required: w[0] });
+        ok(classify(w) === null, `ordinary word '${w}' is accepted`);
+      }
+      for (const w of ["aaa", "efph", "chkalik", "aaron"]) ok(!WORDS.has(w), `'${w}' is not in the dictionary`);
     });
 
     // ---- Req 9: typo help --------------------------------------------------
